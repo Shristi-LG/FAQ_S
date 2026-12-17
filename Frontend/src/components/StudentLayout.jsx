@@ -9,16 +9,16 @@ import useAuthStore from '../store/authStore';
  * /login when signed out, and renders the nav + sidebar.
  * children may be a function receiving the user.
  */
-export default function StudentLayout({ active, title, subtitle, actions, wide = false, children }) {
+export default function StudentLayout({ active, title, subtitle, actions, wide = false, requireAuth = true, children }) {
   const navigate = useNavigate();
   const { user, loading, checkAuth } = useAuthStore();
 
   useEffect(() => { checkAuth(); }, [checkAuth]);
   useEffect(() => {
-    if (!loading && !user) navigate(`/login?next=${encodeURIComponent(window.location.pathname)}`);
-  }, [loading, user, navigate]);
+    if (requireAuth && !loading && !user) navigate(`/login?next=${encodeURIComponent(window.location.pathname)}`);
+  }, [requireAuth, loading, user, navigate]);
 
-  if (loading || !user) {
+  if (requireAuth && (loading || !user)) {
     return (
       <div className="min-h-screen bg-surface-bright flex items-center justify-center">
         <span className="material-symbols-outlined text-4xl text-ink-200 animate-spin">refresh</span>

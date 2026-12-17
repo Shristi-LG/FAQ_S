@@ -4,9 +4,12 @@ import StudentLayout from '../components/StudentLayout';
 import BadgeList from '../components/BadgeList';
 import api from '../lib/axiosP2';
 import useAuthStore from '../store/authStore';
+import ZoomSection from '../components/account/ZoomSection';
 
 /** Extra account sections registered by later features (Zoom, transcripts…). */
-export const ACCOUNT_SECTIONS = [];
+export const ACCOUNT_SECTIONS = [
+  { id: 'zoom', title: 'Meeting transcripts', Component: ZoomSection },
+];
 
 function Section({ id, title, children }) {
   return (

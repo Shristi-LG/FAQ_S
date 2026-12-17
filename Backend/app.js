@@ -46,6 +46,8 @@ function loadSubscribers() {
   require('./services/freshness');
   require('./services/ai/autoAnswer');
   require('./services/ai/faqAudit');
+  require('./services/knowledge');
+  require('./services/zoom');
 }
 
 function createApp() {
@@ -54,7 +56,8 @@ function createApp() {
   app.set('trust proxy', 1);
 
   // ─── Core Middleware ──────────────────────────────────────────────────────
-  app.use(express.json({ limit: '1mb' }));
+  // rawBody is kept for webhook signature checks (Zoom).
+  app.use(express.json({ limit: '1mb', verify: (req, res, buf) => { if (req.originalUrl.startsWith('/api/zoom/webhook')) req.rawBody = buf.toString('utf8'); } }));
   app.use(cookieParser());
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(cors({
@@ -110,6 +113,8 @@ function createApp() {
   app.use('/api/golden',      communityLimiter,    require('./routes/golden'));
   app.get('/api/features', async (req, res) => res.json(await require('./lib/config').allFlags()));
   app.use('/api/ask-ai',      aiLimiter,          require('./routes/ai'));
+  app.use('/api/knowledge',   uploadLimiter,       require('./routes/knowledge'));
+  app.use('/api/zoom',                             require('./routes/zoom'));
   app.use('/api/support',     communityLimiter,    require('./routes/support'));
   app.use('/api/freshness',   communityLimiter,    require('./routes/freshness'));
   app.use('/api/notifications',                    require('./routes/notifications'));
@@ -122,6 +127,7 @@ function createApp() {
   app.use('/api/admin',                            require('./routes/admin.review'));
   app.use('/api/admin',                            require('./routes/admin.ai'));
   app.use('/api/admin',                            require('./routes/admin.support'));
+  app.use('/api/admin',                            require('./routes/admin.knowledge'));
   app.use('/api/admin',                            require('./routes/admin.content'));
   app.use('/api/admin',                            require('./routes/admin.queries'));
 

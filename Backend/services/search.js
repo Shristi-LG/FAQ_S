@@ -252,5 +252,5 @@ async function backfillFaqEmbeddings(log = () => {}) {
 
 module.exports = {
   hybridSearch, suggest, relatedFaqs, indexFaq, indexQuery, backfillFaqEmbeddings,
-  registerSource, invalidateVectors, escapeRegex,
+  registerSource, invalidateVectors, escapeRegex, textSearch, vectorSearch,
 };

@@ -25,7 +25,7 @@ const ANSWER_SCHEMA = {
 };
 
 async function retrieve(question, limit = 6) {
-  const { results } = await hybridSearch(question, { limit, sources: ['faq', 'community'] });
+  const { results } = await hybridSearch(question, { limit, sources: ['faq', 'community', 'knowledge'] });
   return results.filter((r) => r.body && r.body.trim()).slice(0, limit);
 }
 

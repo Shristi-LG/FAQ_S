@@ -1,14 +1,24 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Page0_Overview from './pages/Page0_Overview';
 import Page1_FAQ from './pages/Page1_FAQ';
 import Page2_Forum from './pages/Page2_Forum';
 import Login from './pages/Login';
-import AdminDashboard from './pages/AdminDashboard';
 import FaqDetail from './pages/FaqDetail';
+
+// Admin (charts, many sections) is loaded on demand to keep the public bundle small.
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+
+const Loading = () => (
+  <div className="min-h-screen flex items-center justify-center">
+    <span className="material-symbols-outlined text-4xl text-ink-200 animate-spin">refresh</span>
+  </div>
+);
 
 function App() {
   return (
     <BrowserRouter>
+      <Suspense fallback={<Loading />}>
       <Routes>
         <Route path='/' element={<Navigate to='/faq' replace />} />
         <Route path='/overview' element={<Page0_Overview />} />
@@ -18,6 +28,7 @@ function App() {
         <Route path='/login' element={<Login />} />
         <Route path='/admin' element={<AdminDashboard />} />
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

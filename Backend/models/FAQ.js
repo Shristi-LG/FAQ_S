@@ -19,6 +19,9 @@ const faqSchema = new mongoose.Schema({
   phase: { type: [String], default: [] },                   // e.g. ["may", "june"] for deadline surfacing
   popularBadge: { type: Boolean, default: false },          // Admin-toggled, shows 🔥 badge
   tags: { type: [String], default: [] },
+  freshnessTier: { type: String, enum: ['evergreen', 'seasonal', 'volatile'], default: 'evergreen' },
+  lastVerifiedAt: { type: Date, default: Date.now },
+  batch: { type: mongoose.Schema.Types.ObjectId, ref: 'Batch', default: null },
 
   // 384-dim MiniLM embedding (services/embeddings.js). Excluded from normal
   // reads; Atlas users can put a vector index on it (ATLAS_VECTOR_INDEX).

@@ -8,6 +8,7 @@ const QueryVote = require('../models/QueryVote');
 const User = require('../models/User');
 const Category = require('../models/Category');
 const authAdmin = require('../middleware/authAdmin');
+const { createFaq } = require('../services/faqService');
 const { sendAnswerNotification, sendFAQPromotionNotification, sendRejectionNotification } = require('../services/email');
 
 // ─── GET /api/admin/queries — List all queries with filters ─────────────────
@@ -236,15 +237,19 @@ router.patch('/queries/:id/override-answer', authAdmin, async (req, res) => {
 // ─── PATCH /api/admin/queries/:id/promote-faq — Add to FAQ ───────────────────
 router.patch('/queries/:id/promote-faq', authAdmin, async (req, res) => {
   try {
-    // NOTE: This creates an entry in the faqEntries collection (Page 1 DB integration point).
-    // For now it just updates the query status and removes from cache.
-    // When Page 1 DB is shared, add: await FAQEntry.create({ ... }) here.
-
     const { question, answer, category, tags } = req.body;
     if (!question || !answer) return res.status(400).json({ error: 'Question and answer are required.' });
 
     const query = await Query.findById(req.params.id);
     if (!query) return res.status(404).json({ error: 'Query not found.' });
+
+    const faq = await createFaq({
+      question,
+      answer,
+      category: category || 'COMMUNITY',
+      tags: Array.isArray(tags) ? tags : String(tags || '').split(',').map((t) => t.trim()).filter(Boolean),
+      resolvedViaEscalation: true,
+    });
 
     query.status = 'faq_promoted';
     query.adminStatus = 'answered';
@@ -264,7 +269,7 @@ router.patch('/queries/:id/promote-faq', authAdmin, async (req, res) => {
       }
     }
 
-    res.json({ message: 'Query promoted to FAQ. Voters notified.', faqEntry: { question, answer, category, tags } });
+    res.json({ message: 'Query promoted to FAQ. Voters notified.', faqEntry: faq });
   } catch (err) {
     res.status(500).json({ error: 'Failed to promote to FAQ.' });
   }

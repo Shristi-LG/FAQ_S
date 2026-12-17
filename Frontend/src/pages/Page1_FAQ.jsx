@@ -6,6 +6,7 @@ import ChatbotWidget from '../components/ChatbotWidget';
 import { Link } from 'react-router-dom';
 import api from '../lib/axios';
 import useHybridSearch from '../hooks/useHybridSearch';
+import ReportMissingFaq from '../components/ReportMissingFaq';
 
 export default function Page1_FAQ() {
   const [faqs, setFaqs] = useState([]);
@@ -150,7 +151,10 @@ export default function Page1_FAQ() {
                       <div key={`${r.type}-${r.id}`} className="flex items-start gap-2 px-4 py-3 hover:bg-ink-50 transition-colors">
                         <button
                           type="button"
-                          onClick={() => (r.type === 'faq' ? jumpToFaq(r.id) : window.location.assign(r.url))}
+                          onClick={() => {
+                            if (remote.searchId) api.post(`/search/${remote.searchId}/click`, { id: r.id, type: r.type }).catch(() => {});
+                            if (r.type === 'faq') jumpToFaq(r.id); else window.location.assign(r.url);
+                          }}
                           className="block flex-1 text-left"
                         >
                           <span className="block font-label-mono text-label-mono text-primary mb-1">
@@ -174,7 +178,8 @@ export default function Page1_FAQ() {
                   </div>
                 ) : (
                   <div className="rounded-lg border border-ink-100 bg-surface px-4 py-3 font-body-sm text-body-sm text-ink-500">
-                    No FAQ matches found.
+                    {remote.loading ? 'Searching…' : 'No FAQ matches found.'}
+                    {!remote.loading && <ReportMissingFaq key={searchQuery.trim()} query={searchQuery.trim()} />}
                   </div>
                 )}
               </div>

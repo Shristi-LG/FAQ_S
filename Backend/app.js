@@ -95,6 +95,7 @@ function createApp() {
   app.use('/api/answers',                          require('./routes/answers'));
   app.use('/api/admin',                            require('./lib/audit').auditAdminMutations);
   app.use('/api/admin',                            require('./routes/admin.moderation'));
+  app.use('/api/admin',                            require('./routes/admin.content'));
   app.use('/api/admin',                            require('./routes/admin.queries'));
 
   // Legacy health path kept for existing uptime checks.

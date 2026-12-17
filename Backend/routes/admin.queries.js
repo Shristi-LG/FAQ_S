@@ -9,6 +9,7 @@ const User = require('../models/User');
 const Category = require('../models/Category');
 const authAdmin = require('../middleware/authAdmin');
 const { createFaq } = require('../services/faqService');
+const { emit } = require('../lib/events');
 const { sendAnswerNotification, sendFAQPromotionNotification, sendRejectionNotification } = require('../services/email');
 
 // ─── GET /api/admin/queries — List all queries with filters ─────────────────
@@ -132,6 +133,8 @@ router.patch('/queries/:id/answer', authAdmin, async (req, res) => {
         await sendAnswerNotification(v.userId.email, v.userId.name, query.title, answer.trim(), true);
       }
     }
+
+    await emit('query.answered', { query, answer: answer.trim(), via: 'admin' });
 
     res.json({ message: 'Query answered and voters notified.', query });
   } catch (err) {

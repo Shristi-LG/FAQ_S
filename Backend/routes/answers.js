@@ -7,6 +7,7 @@ const QueryVote = require('../models/QueryVote');
 const User = require('../models/User');
 const authStudent = require('../middleware/authStudent');
 const { sendAnswerNotification } = require('../services/email');
+const { emit } = require('../lib/events');
 
 // ─── POST /api/answers/:queryId — Submit an answer to a community query ─────
 router.post('/:queryId', authStudent, async (req, res) => {
@@ -57,6 +58,8 @@ router.post('/:queryId', authStudent, async (req, res) => {
           await sendAnswerNotification(v.userId.email, v.userId.name, query.title, answer.trim(), false);
         }
       }
+
+      await emit('query.answered', { query, answer: answer.trim(), via: 'trusted' });
 
       return res.status(201).json({
         message: 'Answer posted. (Community answer — trusted user)',

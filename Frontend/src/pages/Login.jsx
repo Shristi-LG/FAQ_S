@@ -22,7 +22,8 @@ export default function Login() {
       if (user.requirePasswordReset) {
         navigate('/forum?change-password=1');
       } else {
-        navigate('/forum');
+        const next = new URLSearchParams(window.location.search).get('next');
+        navigate(next && next.startsWith('/') && !next.startsWith('//') ? next : '/forum');
       }
     } catch (err) {
       setError(err?.response?.data?.error || 'Login failed. Check your credentials.');

@@ -18,6 +18,14 @@ function getTransporter() {
   return _transporter;
 }
 
+/** Throwing variant used by the notification outbox (so it can retry). */
+async function sendMailStrict(to, subject, html) {
+  const transporter = getTransporter();
+  if (!transporter) return false;
+  await transporter.sendMail({ from: process.env.EMAIL_FROM || 'noreply@platform.ac.in', to, subject, html });
+  return true;
+}
+
 async function sendMail(to, subject, html) {
   const transporter = getTransporter();
   if (!transporter) return; // silently skip if not configured
@@ -70,6 +78,9 @@ async function sendRejectionNotification(email, name, questionTitle, reason) {
 }
 
 module.exports = {
+  sendMail,
+  sendMailStrict,
+  emailConfigured: () => !!(process.env.SMTP_HOST && process.env.SMTP_USER),
   sendAnswerNotification,
   sendFAQPromotionNotification,
   sendRejectionNotification,

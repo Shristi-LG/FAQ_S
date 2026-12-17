@@ -36,10 +36,14 @@ mongoose.connect(MONGODB_URI, {
 })
   .then(() => {
     console.log('✅ MongoDB connected securely');
-    app.listen(PORT, () => {
+    const server = require('http').createServer(app);
+    require('./lib/socket').attach(server);
+    server.listen(PORT, () => {
       console.log(`✅ Unified backend running on port ${PORT}`);
       console.log(`🔒 Environment: ${process.env.NODE_ENV || 'development'}`);
     });
+    // Retry pending email/SMS deliveries every minute.
+    setInterval(() => require('./services/notify').flushOutbox().catch(() => {}), 60 * 1000).unref();
     // Background: embed any FAQs that don't have a vector yet.
     require('./services/search').backfillFaqEmbeddings((m) => console.log(`🔎 ${m}`)).catch((e) => console.warn('Embedding backfill failed:', e.message));
   })

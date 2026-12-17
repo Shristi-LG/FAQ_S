@@ -6,7 +6,7 @@ const CacheVote = require('../models/CacheVote');
 const QueryVote = require('../models/QueryVote');
 const Query = require('../models/Query');
 const User = require('../models/User');
-const Notification = require('../models/Notification');
+const { notify } = require('../services/notify');
 const authStudent = require('../middleware/authStudent');
 
 // ─── GET /api/cache/top5 — Genie: top 5 most upvoted from 15-day cache ──────
@@ -147,12 +147,7 @@ router.post('/:cacheId/vote', authStudent, async (req, res) => {
                 { $inc: { confidenceScore: -1 } },
                 { returnDocument: 'after' }
               );
-              await Notification.create({
-                notifiedUser: query.answeredBy,
-                type: 'answer_flagged',
-                queryId: query._id,
-                message: 'Your answer was removed due to community flags. −1 confidence point.',
-              });
+              await notify(query.answeredBy, 'answer_flagged', 'Your answer was removed due to community flags. −1 confidence point.', `/forum/q/${query._id}`, { queryId: query._id });
             }
           }
         }

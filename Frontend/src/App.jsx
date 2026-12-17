@@ -9,6 +9,8 @@ import QueryThread from './pages/QueryThread';
 import Saved from './pages/Saved';
 import Leaderboard from './pages/Leaderboard';
 import Profile from './pages/Profile';
+import Notifications from './pages/Notifications';
+import Account from './pages/Account';
 
 // Admin (charts, many sections) is loaded on demand to keep the public bundle small.
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
@@ -33,6 +35,8 @@ function App() {
         <Route path='/saved' element={<Saved />} />
         <Route path='/leaderboard' element={<Leaderboard />} />
         <Route path='/u/:id' element={<Profile />} />
+        <Route path='/notifications' element={<Notifications />} />
+        <Route path='/account' element={<Account />} />
         <Route path='/login' element={<Login />} />
         <Route path='/admin' element={<AdminDashboard />} />
       </Routes>

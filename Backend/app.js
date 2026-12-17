@@ -41,6 +41,7 @@ const aiLimiter = limiter({ windowMs: 60 * 1000, max: 20 });
 // Event subscribers (reputation, notifications, …) register on require.
 function loadSubscribers() {
   require('./services/reputation');
+  require('./services/notify');
 }
 
 function createApp() {
@@ -102,6 +103,7 @@ function createApp() {
   app.use('/api/drafts',                           require('./routes/drafts'));
   app.use('/api/answers',                          require('./routes/answers'));
   app.use('/api/community',   communityLimiter,        require('./routes/community'));
+  app.use('/api/notifications',                    require('./routes/notifications'));
   app.use('/api/reputation',                       require('./routes/reputation'));
   app.use('/api/uploads',     uploadLimiter,        require('./routes/uploads'));
   app.use('/api/admin',                            require('./lib/audit').auditAdminMutations);

@@ -4,9 +4,9 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test --test-concurrency=1 tests/",
     "start": "node server.js",
-    "dev": "node server.js",
+    "dev": "node --watch server.js",
     "seed": "node scripts/seedFaqs.js",
     "seed:admin": "node scripts/seedAdmin.js",
     "seed:categories": "node scripts/seedCategories.js"
@@ -27,6 +27,11 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^9.6.2",
     "morgan": "^1.10.1",
-    "nodemailer": "^6.9.14"
+    "nodemailer": "^6.9.14",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^12.0.0",
+    "supertest": "^7.3.2"
   }
 }

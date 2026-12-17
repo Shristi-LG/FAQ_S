@@ -4,6 +4,7 @@ import api2 from '../lib/axiosP2';
 import useAuthStore from '../store/authStore';
 import QueryStatusTracker from '../components/p2/QueryStatusTracker';
 import { formatDistanceToNow } from 'date-fns';
+import { ADMIN_SECTIONS } from './admin/sections';
 
 // ── Admin Login Screen ───────────────────────────────────────────────────────
 function AdminLogin({ onLogin }) {
@@ -281,6 +282,29 @@ export default function AdminDashboard() {
     fetchUsers();
   };
 
+  const moderate = async (u, action) => {
+    setUserMsg('');
+    try {
+      if (action === 'delete') {
+        if (!window.confirm(`Delete ${u.name}? Their account is anonymised; their posts stay.`)) return;
+        await api2.delete(`/admin/users/${u._id}`);
+      } else if (action === 'suspend') {
+        const days = window.prompt('Suspend for how many days?', '7');
+        if (!days) return;
+        await api2.post(`/admin/users/${u._id}/suspend`, { days: Number(days), reason: window.prompt('Reason (optional)') || undefined });
+      } else if (action === 'ban' || action === 'warn') {
+        const reason = window.prompt(`Reason for ${action} (optional)`);
+        if (reason === null) return;
+        await api2.post(`/admin/users/${u._id}/${action}`, { reason: reason || undefined });
+      } else {
+        await api2.post(`/admin/users/${u._id}/${action}`);
+      }
+      fetchUsers();
+    } catch (err) {
+      setUserMsg(err?.response?.data?.error || 'Action failed.');
+    }
+  };
+
   if (!ready || loading) {
     return (
       <div className="min-h-screen bg-admin-bg flex items-center justify-center">
@@ -297,11 +321,11 @@ export default function AdminDashboard() {
       <header className="h-header-height border-b border-admin-border flex items-center justify-between px-container-margin bg-admin-surface">
         <div className="flex items-center gap-6">
           <span className="font-headline-md text-headline-md text-ink-50 font-black">Admin · Yaksha</span>
-          <nav className="flex gap-1">
-            {['queries', 'users'].map((s) => (
-              <button key={s} onClick={() => setActiveSection(s)}
-                className={`px-3 py-1.5 rounded-lg font-body-sm text-body-sm capitalize transition-colors ${activeSection === s ? 'bg-primary text-on-primary' : 'text-ink-400 hover:text-ink-50 hover:bg-admin-bg'}`}>
-                {s}
+          <nav className="flex gap-1 overflow-x-auto hide-scrollbar max-w-[70vw]">
+            {[{ key: 'queries', label: 'Queries' }, { key: 'users', label: 'Users' }, ...ADMIN_SECTIONS].map((s) => (
+              <button key={s.key} onClick={() => setActiveSection(s.key)}
+                className={`px-3 py-1.5 rounded-lg font-body-sm text-body-sm whitespace-nowrap transition-colors ${activeSection === s.key ? 'bg-primary text-on-primary' : 'text-ink-400 hover:text-ink-50 hover:bg-admin-bg'}`}>
+                {s.label}
               </button>
             ))}
           </nav>
@@ -428,8 +452,25 @@ export default function AdminDashboard() {
                   <div key={u._id} className="flex items-center justify-between gap-3 p-4 bg-admin-surface border border-admin-border rounded-xl">
                     <div>
                       <p className="font-body-sm text-body-sm font-medium text-ink-50">{u.name}</p>
-                      <p className="font-label-mono text-label-mono text-ink-400">{u.email} · {u.confidenceScore} pts</p>
+                      <p className="font-label-mono text-label-mono text-ink-400">{u.email} · {u.confidenceScore} pts{u.warningCount ? ` · ${u.warningCount} warning${u.warningCount > 1 ? 's' : ''}` : ''}</p>
+                      {(u.bannedAt || u.isDeleted || (u.suspendedUntil && new Date(u.suspendedUntil) > new Date())) && (
+                        <p className="font-label-mono text-label-mono text-error mt-1 uppercase">
+                          {u.isDeleted ? 'Deleted' : u.bannedAt ? 'Banned' : `Suspended until ${new Date(u.suspendedUntil).toLocaleDateString()}`}
+                        </p>
+                      )}
                     </div>
+                    {!u.isDeleted && (
+                      <div className="flex gap-1 flex-wrap justify-end">
+                        <button onClick={() => moderate(u, 'warn')} className="font-label-mono text-label-mono px-2 py-1 rounded border border-admin-border text-status-discuss hover:bg-admin-bg">Warn</button>
+                        {u.suspendedUntil && new Date(u.suspendedUntil) > new Date()
+                          ? <button onClick={() => moderate(u, 'unsuspend')} className="font-label-mono text-label-mono px-2 py-1 rounded border border-admin-border text-conf-high hover:bg-admin-bg">Unsuspend</button>
+                          : <button onClick={() => moderate(u, 'suspend')} className="font-label-mono text-label-mono px-2 py-1 rounded border border-admin-border text-status-discuss hover:bg-admin-bg">Suspend</button>}
+                        {u.bannedAt
+                          ? <button onClick={() => moderate(u, 'unban')} className="font-label-mono text-label-mono px-2 py-1 rounded border border-admin-border text-conf-high hover:bg-admin-bg">Unban</button>
+                          : <button onClick={() => moderate(u, 'ban')} className="font-label-mono text-label-mono px-2 py-1 rounded border border-admin-border text-error hover:bg-admin-bg">Ban</button>}
+                        <button onClick={() => moderate(u, 'delete')} className="font-label-mono text-label-mono px-2 py-1 rounded border border-admin-border text-error hover:bg-admin-bg">Delete</button>
+                      </div>
+                    )}
                     <button onClick={() => toggleUser(u._id, !u.active)}
                       className={`font-label-mono text-label-mono px-3 py-1 rounded-full border transition-colors ${
                         u.active
@@ -444,6 +485,7 @@ export default function AdminDashboard() {
             </div>
           </div>
         )}
+        {ADMIN_SECTIONS.map(({ key, Component }) => activeSection === key && <Component key={key} />)}
       </main>
 
       {/* Query drawer */}

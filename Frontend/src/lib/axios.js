@@ -1,22 +1,5 @@
-import axios from 'axios';
+// The FAQ page and the forum talk to the same unified backend, so both
+// clients share one configuration (cookie auth, single base URL).
+import api2 from './axiosP2';
 
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
-  withCredentials: true,
-  headers: {
-    'Content-Type': 'application/json'
-  }
-});
-
-// Optional: Add auto JWT injection interceptor for later
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-}, (error) => {
-  return Promise.reject(error);
-});
-
-export default api;
+export default api2;

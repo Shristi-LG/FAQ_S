@@ -25,7 +25,7 @@ async function seedDatabase() {
     const dataPath = path.join(__dirname, '../Data/FAQ.txt');
     const rawData = fs.readFileSync(dataPath, 'utf-8');
 
-    const lines = rawData.split('\n');
+    const lines = rawData.split(/\r?\n/);
 
     let currentCategory = 'General';
     let currentQuestion = null;

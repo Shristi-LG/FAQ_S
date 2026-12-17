@@ -28,7 +28,7 @@ async function seedFAQs() {
     let collectingAnswer = false;
     let moduleQuestionCount = {}; // Track question count per module
 
-    const lines = content.split('\n');
+    const lines = content.split(/\r?\n/);
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];

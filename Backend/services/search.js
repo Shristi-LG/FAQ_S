@@ -11,6 +11,7 @@
 const FAQ = require('../models/FAQ');
 const Query = require('../models/Query');
 const { embed, cosine } = require('./embeddings');
+const { expandQuery } = require('../lib/synonyms');
 
 const RRF_K = 60;
 const VECTOR_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -148,8 +149,10 @@ async function hybridSearch(q, opts = {}) {
   const limit = Math.min(Math.max(parseInt(opts.limit) || 10, 1), 50);
   const names = (opts.sources || ['faq', 'community']).filter((n) => sources[n]);
   if (query.length < 2) return { results: [], semantic: false };
+  // Everyday words ("salary") also search the FAQ's own term ("stipend").
+  const expanded = expandQuery(query);
 
-  const vector = opts.vector !== undefined ? opts.vector : await embed(query).catch(() => null);
+  const vector = opts.vector !== undefined ? opts.vector : await embed(expanded).catch(() => null);
   const fused = new Map();
 
   const add = (name, list, field) => {
@@ -165,7 +168,7 @@ async function hybridSearch(q, opts = {}) {
   await Promise.all(names.map(async (name) => {
     const src = sources[name];
     const [kw, sem] = await Promise.all([
-      src.keyword(query, limit * 2, opts),
+      src.keyword(expanded, limit * 2, opts),
       vector ? src.semantic(vector, limit * 2, opts) : [],
     ]);
     add(name, kw, 'keywordScore');

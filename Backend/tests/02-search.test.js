@@ -22,6 +22,26 @@ test('hybrid keyword search ranks the matching FAQ first', async () => {
   assert.equal(res.body.semantic, false);
 });
 
+test('everyday words find the FAQ term ("salary" → stipend FAQ)', async () => {
+  const { expandQuery } = require('../lib/synonyms');
+  assert.equal(expandQuery('when do I get my salary'), 'when do I get my salary stipend');
+  assert.equal(expandQuery('is there a stipend'), 'is there a stipend'); // no duplicate
+  assert.equal(expandQuery('paidmore'), 'paidmore'); // whole words only
+
+  for (const q of ['my salary', 'how much will I be paid']) {
+    const res = await h.request(app).get('/api/search').query({ q });
+    assert.equal(res.body.results[0]?.id, String(faqs[1]._id), q);
+    assert.equal(res.body.query, q); // the user's words are echoed, not the expansion
+  }
+});
+
+test('helpful button increments the count; unknown FAQ is 404', async () => {
+  const res = await h.request(app).post(`/api/faqs/${faqs[0]._id}/helpful`);
+  assert.equal(res.status, 200);
+  assert.equal(res.body.helpfulCount, 1);
+  assert.equal((await h.request(app).post('/api/faqs/64b000000000000000000000/helpful')).status, 404);
+});
+
 test('search validates q', async () => {
   assert.equal((await h.request(app).get('/api/search')).status, 400);
 });

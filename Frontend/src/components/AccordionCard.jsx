@@ -1,7 +1,20 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { hasMarkedHelpful, markHelpful } from '../lib/helpful';
 
 export default function AccordionCard({ id, title, content, helpfulCount, isVerified, note, shouldOpen = false, badge = null }) {
   const [expanded, setExpanded] = useState(false);
+  const [voted, setVoted] = useState(() => hasMarkedHelpful(id));
+  const [added, setAdded] = useState(0); // this browser's vote, shown until the list is refetched
+  const count = (helpfulCount || 0) + added;
+
+  const onHelpful = async (e) => {
+    e.stopPropagation();
+    if (voted) return;
+    setVoted(true);
+    setAdded(1);
+    await markHelpful(id);
+  };
 
   useEffect(() => {
     if (shouldOpen) {
@@ -29,12 +42,20 @@ export default function AccordionCard({ id, title, content, helpfulCount, isVeri
         <div className="accordion-content expanded p-4 pt-0 text-ink-700 font-body-md text-body-md border-t border-ink-100">
           <p className="whitespace-pre-line">{content}</p>
           
-          {helpfulCount && (
-            <div className="mt-4 flex justify-between items-center">
-              <span className="font-label-mono text-label-mono text-ink-400">Helpful for {helpfulCount} users</span>
-              <button className="text-primary font-body-sm text-body-sm font-medium hover:underline" onClick={(e) => e.stopPropagation()}>Was this helpful?</button>
+          <div className="mt-4 flex flex-wrap justify-between items-center gap-2">
+            <span className="font-label-mono text-label-mono text-ink-400">
+              {count > 0 ? `Helpful for ${count} ${count === 1 ? 'user' : 'users'}` : ''}
+            </span>
+            <div className="flex items-center gap-4">
+              <Link to={`/faq/${id}`} onClick={(e) => e.stopPropagation()} className="text-ink-500 font-body-sm text-body-sm hover:text-primary hover:underline">
+                Open page
+              </Link>
+              <button type="button" disabled={voted} onClick={onHelpful}
+                className="text-primary font-body-sm text-body-sm font-medium hover:underline disabled:text-ink-400 disabled:no-underline">
+                {voted ? 'Thanks!' : 'This answered my question'}
+              </button>
             </div>
-          )}
+          </div>
 
           {isVerified && (
             <div className="mt-4 flex items-center gap-2">

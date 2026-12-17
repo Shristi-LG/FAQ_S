@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { hasMarkedHelpful, markHelpful as recordHelpful } from '../lib/helpful';
 import TopNavBar from '../components/TopNavBar';
 import api from '../lib/axiosP2';
 import ReportButton from '../components/ReportButton';
@@ -30,7 +31,7 @@ export default function FaqDetail() {
   };
 
   useEffect(() => {
-    setFaq(null); setError(''); setHelpful(false);
+    setFaq(null); setError(''); setHelpful(hasMarkedHelpful(id));
     api.get(`/faqs/${id}`).then((r) => setFaq(r.data)).catch(() => setError('This FAQ could not be found.'));
     api.get(`/faqs/${id}/related`).then((r) => setRelated(r.data)).catch(() => setRelated([]));
   }, [id]);
@@ -38,8 +39,8 @@ export default function FaqDetail() {
   const markHelpful = async () => {
     if (helpful) return;
     setHelpful(true);
-    const r = await api.post(`/faqs/${id}/helpful`).catch(() => null);
-    if (r) setFaq(r.data);
+    const updated = await recordHelpful(id);
+    if (updated) setFaq(updated);
   };
 
   const share = async () => {

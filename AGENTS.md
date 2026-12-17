@@ -19,7 +19,7 @@ The admin dashboard (`/admin`) is a hidden, separately authenticated view for re
 ## Core Philosophy & Hard Constraints
 
 - **Zero generative AI** — no LLMs draft answers. Every official FAQ entry is human-approved.
-- **Zero file uploads** — text only. No images, no attachments, at any layer.
+- **Images only, no other uploads** — users may attach images (e.g. screenshots) to forum comments and support tickets. PNG, JPEG, GIF and WebP only, max 5 MB each, checked by file signature on the server, stored under random names and served read-only. No other file types (no documents, archives, video, SVG). All uploads go through `POST /api/uploads/image` (`server/routes/uploads.js`).
 - **Community-first triage** — peers filter questions before admin ever sees them.
 - **Admin reviews outcomes, not noise** — admin only sees community-validated or truly unanswered questions.
 - **Free hosting throughout** — Vercel (frontend), Render (backend), MongoDB Atlas (database). No paid services.
@@ -57,6 +57,7 @@ The admin dashboard (`/admin`) is a hidden, separately authenticated view for re
 | Email | Nodemailer |
 | Security | cors, helmet, express-rate-limit |
 | Logging | morgan |
+| Image uploads | multer (in-memory, images only) |
 | Config | dotenv |
 
 ### Database

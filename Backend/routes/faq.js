@@ -32,7 +32,7 @@ router.get('/:id/related', validId, async (req, res) => {
 
 // POST /api/faqs/:id/helpful — increment helpful count (rate-limited)
 router.post('/:id/helpful', validId, async (req, res) => {
-  const faq = await FAQ.findByIdAndUpdate(req.params.id, { $inc: { helpfulCount: 1 } }, { new: true });
+  const faq = await FAQ.findByIdAndUpdate(req.params.id, { $inc: { helpfulCount: 1 } }, { returnDocument: 'after' });
   if (!faq) return res.status(404).json({ error: 'FAQ not found' });
   res.json(faq);
 });

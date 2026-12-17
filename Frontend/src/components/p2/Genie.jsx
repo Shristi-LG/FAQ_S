@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useEffect, useState, useCallback } from 'react';
 import api2 from '../../lib/axiosP2';
 import { formatDistanceToNow } from 'date-fns';
@@ -29,7 +30,7 @@ function QuestionCard({ entry, onUpvote, votedIds }) {
               <span key={t} className="font-label-mono text-label-mono text-ink-400 bg-surface-container px-2 py-0.5 rounded-full">#{t}</span>
             ))}
           </div>
-          <p className="font-body-md text-body-md font-medium text-ink-900">{q.title}</p>
+          <Link to={`/forum/q/${q._id}`} className="block font-body-md text-body-md font-medium text-ink-900 hover:text-primary">{q.title}</Link>
           {entry.answer && (
             <div className="mt-2 pt-2 border-t border-ink-100">
               <p className="font-label-mono text-label-mono text-conf-high uppercase mb-1">Answered</p>

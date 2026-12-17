@@ -22,6 +22,12 @@ const faqSchema = new mongoose.Schema({
   freshnessTier: { type: String, enum: ['evergreen', 'seasonal', 'volatile'], default: 'evergreen' },
   lastVerifiedAt: { type: Date, default: Date.now },
   batch: { type: mongoose.Schema.Types.ObjectId, ref: 'Batch', default: null },
+  // Review workflow: ok → pending_review (stale / reported / AI audit) → ok or escalated
+  reviewStatus: { type: String, enum: ['ok', 'pending_review', 'escalated'], default: 'ok' },
+  flagType: { type: String, enum: [null, 'auto', 'community', 'ai_audit', 'manual'], default: null },
+  flagReason: { type: String, default: null },
+  reviewCycle: { type: Number, default: 0 },
+  flaggedAt: { type: Date, default: null },
 
   // 384-dim MiniLM embedding (services/embeddings.js). Excluded from normal
   // reads; Atlas users can put a vector index on it (ATLAS_VECTOR_INDEX).

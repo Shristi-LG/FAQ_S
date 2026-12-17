@@ -5,10 +5,12 @@ import Sidebar from '../components/Sidebar';
 import Genie from '../components/p2/Genie';
 import RaiseQuery from '../components/p2/RaiseQuery';
 import SolveQuery from '../components/p2/SolveQuery';
+import CommunityBrowse from '../components/p2/CommunityBrowse';
 import useAuthStore from '../store/authStore';
 
 const TABS = [
   { key: 'genie',   label: 'Genie',         icon: 'auto_awesome' },
+  { key: 'browse',  label: 'Browse',        icon: 'forum' },
   { key: 'raise',   label: 'Raise a Query',  icon: 'add_circle' },
   { key: 'solve',   label: 'Solve a Query',  icon: 'lightbulb' },
 ];
@@ -126,6 +128,7 @@ export default function Page2_Forum() {
             {activeTab === 'genie' && (
               <Genie onSwitchToRaise={() => setActiveTab('raise')} />
             )}
+            {activeTab === 'browse' && <CommunityBrowse />}
             {activeTab === 'raise' && (
               <RaiseQuery user={user} />
             )}

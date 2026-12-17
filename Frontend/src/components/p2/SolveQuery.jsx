@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import api2 from '../../lib/axiosP2';
 
@@ -50,7 +51,7 @@ function QuestionRow({ entry, user, onAnswered }) {
               <span key={t} className="font-label-mono text-label-mono text-ink-400 bg-surface-container px-2 py-0.5 rounded-full">#{t}</span>
             ))}
           </div>
-          <p className="font-body-md text-body-md font-medium text-ink-900">{q.title}</p>
+          <Link to={`/forum/q/${q._id}`} className="block font-body-md text-body-md font-medium text-ink-900 hover:text-primary">{q.title}</Link>
           <p className="font-label-mono text-label-mono text-ink-400 mt-1">{entry.upvotes} vote{entry.upvotes !== 1 ? 's' : ''}</p>
         </div>
         <span className={`material-symbols-outlined text-ink-400 text-lg shrink-0 mt-0.5 transition-transform ${expanded ? 'rotate-180' : ''}`}>

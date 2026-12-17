@@ -88,7 +88,7 @@ router.patch('/queries/:id/mark-progress', authAdmin, async (req, res) => {
     const query = await Query.findByIdAndUpdate(
       req.params.id,
       { adminStatus: 'in_progress', status: 'in_progress' },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!query) return res.status(404).json({ error: 'Query not found.' });
     res.json({ message: 'Marked as In Progress.', query });
@@ -281,7 +281,7 @@ router.delete('/queries/:id', authAdmin, async (req, res) => {
     const query = await Query.findByIdAndUpdate(
       req.params.id,
       { adminDeleted: true },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!query) return res.status(404).json({ error: 'Query not found.' });
     res.json({ message: 'Query removed from admin view.' });
@@ -341,7 +341,7 @@ router.patch('/users/:id', authAdmin, async (req, res) => {
     const user = await User.findByIdAndUpdate(
       req.params.id,
       { active },
-      { new: true, select: '-passwordHash' }
+      { returnDocument: 'after', select: '-passwordHash' }
     );
     if (!user) return res.status(404).json({ error: 'User not found.' });
     res.json({ message: `Account ${active ? 'activated' : 'deactivated'}.`, user });

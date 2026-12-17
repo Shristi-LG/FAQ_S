@@ -30,7 +30,7 @@ router.put('/mine', authStudent, async (req, res) => {
         notifyEmail: notifyEmail !== undefined ? notifyEmail : true,
         savedAt: new Date(),
       },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
 
     res.json({ message: 'Draft saved.', savedAt: draft.savedAt });

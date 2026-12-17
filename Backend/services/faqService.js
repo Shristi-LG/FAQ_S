@@ -41,7 +41,7 @@ async function updateFaq(id, patch) {
   for (const k of allowed) if (patch[k] !== undefined) update[k] = patch[k];
   if (update.category) update.category = String(update.category).trim().toUpperCase();
   if (update.question || update.answer) update.lastVerifiedAt = new Date();
-  const faq = await FAQ.findByIdAndUpdate(id, update, { new: true, runValidators: true });
+  const faq = await FAQ.findByIdAndUpdate(id, update, { returnDocument: 'after', runValidators: true });
   if (faq && (update.question || update.answer)) indexFaq(faq).catch(() => {});
   return faq;
 }

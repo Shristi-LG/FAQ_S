@@ -34,6 +34,8 @@ const postLimiter = limiter({
   skip: (req) => req.method !== 'POST',
 });
 const searchLimiter = limiter({ windowMs: 60 * 1000, max: 120 });
+const communityLimiter = limiter({ windowMs: 60 * 1000, max: 60, skip: (req) => req.method === 'GET' });
+const uploadLimiter = limiter({ windowMs: 60 * 60 * 1000, max: 30, skip: (req) => req.method === 'GET' });
 const aiLimiter = limiter({ windowMs: 60 * 1000, max: 20 });
 
 function createApp() {
@@ -93,8 +95,11 @@ function createApp() {
   app.use('/api/cache',                            require('./routes/cache'));
   app.use('/api/drafts',                           require('./routes/drafts'));
   app.use('/api/answers',                          require('./routes/answers'));
+  app.use('/api/community',   communityLimiter,        require('./routes/community'));
+  app.use('/api/uploads',     uploadLimiter,        require('./routes/uploads'));
   app.use('/api/admin',                            require('./lib/audit').auditAdminMutations);
   app.use('/api/admin',                            require('./routes/admin.moderation'));
+  app.use('/api/admin',                            require('./routes/admin.reports'));
   app.use('/api/admin',                            require('./routes/admin.content'));
   app.use('/api/admin',                            require('./routes/admin.queries'));
 
@@ -123,4 +128,4 @@ function createApp() {
   return app;
 }
 
-module.exports = { createApp, limiters: { searchLimiter, aiLimiter, postLimiter } };
+module.exports = { createApp, limiters: { searchLimiter, aiLimiter, postLimiter, communityLimiter } };

@@ -38,7 +38,7 @@ router.patch('/:id', authAdmin, async (req, res) => {
     const cat = await Category.findByIdAndUpdate(
       req.params.id,
       { name: name.trim(), slug },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!cat) return res.status(404).json({ error: 'Category not found.' });
     res.json(cat);

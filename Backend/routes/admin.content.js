@@ -90,7 +90,7 @@ router.post('/unresolved-searches/:id/promote', requireObjectIds('id'), validate
 });
 
 router.post('/unresolved-searches/:id/dismiss', requireObjectIds('id'), async (req, res) => {
-  const item = await UnresolvedSearch.findByIdAndUpdate(req.params.id, { status: 'dismissed' }, { new: true });
+  const item = await UnresolvedSearch.findByIdAndUpdate(req.params.id, { status: 'dismissed' }, { returnDocument: 'after' });
   if (!item) return res.status(404).json({ error: 'Not found.' });
   res.json({ message: 'Dismissed.' });
 });

@@ -1,5 +1,10 @@
 import { Link } from 'react-router-dom';
 
+// Student navigation beyond FAQ / Forum. Features add their pages here.
+const EXTRA_LINKS = [
+  { key: 'saved', to: '/saved', icon: 'bookmark', label: 'Saved' },
+];
+
 export default function Sidebar({ active, isAdmin = false }) {
   return (
     <aside className="hidden md:flex flex-col h-full py-gutter gap-2 bg-surface-bright dark:bg-admin-bg font-body-md text-body-md font-label-mono text-label-mono w-sidebar-width h-screen sticky top-header-height border-r-[1.5px] border-ink-100 dark:border-admin-border flat no shadows">
@@ -16,10 +21,12 @@ export default function Sidebar({ active, isAdmin = false }) {
           <span className="material-symbols-outlined text-lg">forum</span>
           <span className="font-body-sm text-body-sm">Discussion Forum</span>
         </Link>
-        <Link to="/escalate" className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${active === 'escalate' ? 'bg-ink-100 dark:bg-admin-surface text-primary dark:text-primary-fixed-dim font-bold border-l-2 border-primary-container' : 'text-ink-700 dark:text-ink-200 hover:bg-ink-50 dark:hover:bg-admin-surface'}`}>
-          <span className="material-symbols-outlined text-lg">emergency_home</span>
-          <span className="font-body-sm text-body-sm">Escalations</span>
-        </Link>
+        {EXTRA_LINKS.map((l) => (
+          <Link key={l.key} to={l.to} className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${active === l.key ? 'bg-ink-100 dark:bg-admin-surface text-primary dark:text-primary-fixed-dim font-bold border-l-2 border-primary-container' : 'text-ink-700 dark:text-ink-200 hover:bg-ink-50 dark:hover:bg-admin-surface'}`}>
+            <span className="material-symbols-outlined text-lg">{l.icon}</span>
+            <span className="font-body-sm text-body-sm">{l.label}</span>
+          </Link>
+        ))}
         {isAdmin && (
           <Link to="/admin" className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${active === 'admin' ? 'bg-ink-100 dark:bg-admin-surface text-primary dark:text-primary-fixed-dim font-bold border-l-2 border-primary-container' : 'text-ink-700 dark:text-ink-200 hover:bg-ink-50 dark:hover:bg-admin-surface'}`}>
             <span className="material-symbols-outlined text-lg">dashboard</span>

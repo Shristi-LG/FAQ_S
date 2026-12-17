@@ -31,7 +31,7 @@ async function reportMissing({ q, note, userId }) {
   if (userId) update.$addToSet = { reporters: userId };
   const existing = await UnresolvedSearch.findOne({ normalized });
   if (existing?.status === 'dismissed') update.$set.status = 'open'; // reopened by fresh demand
-  return UnresolvedSearch.findOneAndUpdate({ normalized }, update, { upsert: true, new: true });
+  return UnresolvedSearch.findOneAndUpdate({ normalized }, update, { upsert: true, returnDocument: 'after' });
 }
 
 const DAY = 24 * 60 * 60 * 1000;

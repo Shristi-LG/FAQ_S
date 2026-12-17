@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import TopNavBar from '../components/TopNavBar';
 import api from '../lib/axiosP2';
+import ReportButton from '../components/ReportButton';
+import useAuthStore from '../store/authStore';
 
 export default function FaqDetail() {
   const { id } = useParams();
@@ -10,6 +12,20 @@ export default function FaqDetail() {
   const [error, setError] = useState('');
   const [helpful, setHelpful] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const { user, checkAuth } = useAuthStore();
+
+  useEffect(() => { checkAuth(); }, [checkAuth]);
+  useEffect(() => {
+    if (!user) return;
+    api.get('/community/bookmarks/ids').then((r) => setSaved(r.data.includes(`faq:${id}`))).catch(() => {});
+  }, [user, id]);
+
+  const toggleSave = async () => {
+    setSaved((s) => !s);
+    const r = await api.post('/community/bookmarks', { targetType: 'faq', targetId: id }).catch(() => null);
+    if (r) setSaved(r.data.bookmarked);
+  };
 
   useEffect(() => {
     setFaq(null); setError(''); setHelpful(false);
@@ -53,6 +69,12 @@ export default function FaqDetail() {
               <button onClick={share} className="px-3 py-1.5 rounded-lg border border-ink-200 font-body-sm text-body-sm text-ink-700 hover:border-primary hover:text-primary flex items-center gap-1">
                 <span className="material-symbols-outlined text-base">link</span>{copied ? 'Link copied' : 'Copy link'}
               </button>
+              {user && (
+                <button onClick={toggleSave} className={`px-3 py-1.5 rounded-lg border font-body-sm text-body-sm flex items-center gap-1 ${saved ? 'border-primary text-primary' : 'border-ink-200 text-ink-700 hover:border-primary hover:text-primary'}`}>
+                  <span className="material-symbols-outlined text-base" style={{ fontVariationSettings: saved ? "'FILL' 1" : "'FILL' 0" }}>bookmark</span>{saved ? 'Saved' : 'Save'}
+                </button>
+              )}
+              {user && <ReportButton targetType="faq" targetId={id} label="Outdated?" defaultReason="outdated" />}
               {faq.helpfulCount > 0 && <span className="font-label-mono text-label-mono text-ink-400">{faq.helpfulCount} found this helpful</span>}
             </div>
           </article>

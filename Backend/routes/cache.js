@@ -132,7 +132,7 @@ router.post('/:cacheId/vote', authStudent, async (req, res) => {
         const updated = await QueryCache.findByIdAndUpdate(
           entry._id,
           { $inc: { flags: 1 } },
-          { new: true }
+          { returnDocument: 'after' }
         );
         // Auto-hide if flags exceed threshold
         if (updated.flags > 3) {
@@ -145,7 +145,7 @@ router.post('/:cacheId/vote', authStudent, async (req, res) => {
               await User.findByIdAndUpdate(
                 query.answeredBy,
                 { $inc: { confidenceScore: -1 } },
-                { new: true }
+                { returnDocument: 'after' }
               );
               await Notification.create({
                 notifiedUser: query.answeredBy,

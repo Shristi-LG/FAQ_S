@@ -78,7 +78,7 @@ async function vectorSearch(name, Model, vector, filter, project, limit, loader)
 
 // ── Sources ──────────────────────────────────────────────────────────────────
 const FAQ_PROJECT = { question: 1, answer: 1, category: 1, displayNumber: 1, sectionId: 1, helpfulCount: 1, tags: 1, batch: 1, freshnessTier: 1, reviewStatus: 1, lastVerifiedAt: 1 };
-const QUERY_PROJECT = { title: 1, answer: 1, tags: 1, status: 1, voteCount: 1, isTrustedAnswer: 1, answeredByModel: 1 };
+const QUERY_PROJECT = { title: 1, answer: 1, tags: 1, status: 1, voteCount: 1, isTrustedAnswer: 1, answeredByModel: 1, answerSource: 1 };
 const QUERY_FILTER = { status: 'answered', answer: { $ne: null } };
 
 const sources = {
@@ -125,7 +125,7 @@ const sources = {
       body: d.answer,
       tags: d.tags,
       voteCount: d.voteCount,
-      answeredBy: d.answeredByModel === 'AI' ? 'ai' : d.isTrustedAnswer ? 'community' : 'admin',
+      answeredBy: d.answerSource === 'ai' ? 'ai' : d.isTrustedAnswer ? 'community' : 'admin',
       url: `/forum/q/${d._id}`,
     }),
   },

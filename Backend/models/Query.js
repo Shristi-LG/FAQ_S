@@ -39,6 +39,8 @@ const querySchema = new mongoose.Schema(
     answer: { type: String, default: null },
     answeredBy: { type: mongoose.Schema.Types.ObjectId, refPath: 'answeredByModel', default: null },
     answeredByModel: { type: String, enum: ['User', 'Admin'], default: null },
+    // 'ai' when the auto-answer pipeline posted the answer (answeredBy is null then).
+    answerSource: { type: String, enum: ['human', 'ai', null], default: null },
     isTrustedAnswer: { type: Boolean, default: false },
 
     // Satisfaction tracking for trusted-user answers
@@ -46,6 +48,10 @@ const querySchema = new mongoose.Schema(
     askerSatisfied: { type: Boolean, default: null },
 
     rejectionReason: { type: String, default: null },
+
+    // Comment the asker accepted as the answer (community threads).
+    acceptedComment: { type: mongoose.Schema.Types.ObjectId, ref: 'Comment', default: null },
+    commentCount: { type: Number, default: 0 },
 
     // 384-dim MiniLM vector — populated by similarity service
     // Stored as array of numbers; Atlas Vector Search index defined on this field

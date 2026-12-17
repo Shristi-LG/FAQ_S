@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import useBatch from '../store/batchStore';
 import api from '../lib/axiosP2';
 
 /**
@@ -6,6 +7,7 @@ import api from '../lib/axiosP2';
  * Returns { results, loading, error, semantic, searchId }.
  */
 export default function useHybridSearch(query, { delay = 300, limit = 10 } = {}) {
+  const batch = useBatch((st) => st.current);
   const [state, setState] = useState({ results: [], loading: false, error: null, semantic: false, searchId: null });
 
   useEffect(() => {
@@ -18,15 +20,14 @@ export default function useHybridSearch(query, { delay = 300, limit = 10 } = {})
     setState((s) => ({ ...s, loading: true }));
     const t = setTimeout(async () => {
       try {
-        const batch = localStorage.getItem('yaksha.batch') || undefined;
-        const r = await api.get('/search', { params: { q, limit, batch } });
+        const r = await api.get('/search', { params: { q, limit, batch: batch || undefined } });
         if (!cancelled) setState({ results: r.data.results, loading: false, error: null, semantic: r.data.semantic, searchId: r.data.searchId });
       } catch (err) {
         if (!cancelled) setState({ results: [], loading: false, error: err, semantic: false, searchId: null });
       }
     }, delay);
     return () => { cancelled = true; clearTimeout(t); };
-  }, [query, delay, limit]);
+  }, [query, delay, limit, batch]);
 
   return state;
 }

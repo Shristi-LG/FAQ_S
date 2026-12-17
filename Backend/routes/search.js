@@ -22,7 +22,7 @@ router.get('/', optionalStudent, validate({ query: searchSchema }), async (req, 
   const { q, limit, sources } = req.validated.query;
   const started = Date.now();
   const opts = { limit, sources: sources ? sources.split(',').map((s) => s.trim()) : undefined };
-  if (req.query.batch && /^[a-f0-9]{24}$/i.test(req.query.batch)) opts.faqFilter = { batch: req.query.batch };
+  if (req.query.batch && /^[a-f0-9]{24}$/i.test(req.query.batch)) opts.faqFilter = { batch: { $in: [req.query.batch, null] } }; // batch + shared FAQs
   const { results, semantic } = await hybridSearch(q, opts);
   const latencyMs = Date.now() - started;
   let searchId = null;

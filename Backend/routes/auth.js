@@ -28,6 +28,7 @@ function publicUser(u) {
     badges: u.badges || [],
     requirePasswordReset: u.requirePasswordReset,
     warningCount: u.warningCount || 0,
+    batch: u.batch || null,
   };
 }
 

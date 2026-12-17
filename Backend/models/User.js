@@ -31,6 +31,11 @@ const userSchema = new mongoose.Schema(
     deletedAt: { type: Date, default: null },
 
     // Bumped on ban / delete / "log out everywhere" to kill every live session.
+    batch: { type: mongoose.Schema.Types.ObjectId, ref: 'Batch', default: null },
+    onboarding: {
+      completed: { type: [mongoose.Schema.Types.ObjectId], default: [] },
+      dismissedAt: { type: Date, default: null },
+    },
     tokenVersion: { type: Number, default: 0 },
   },
   { timestamps: true }

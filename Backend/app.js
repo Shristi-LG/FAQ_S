@@ -115,6 +115,7 @@ function createApp() {
   app.use('/api/ask-ai',      aiLimiter,          require('./routes/ai'));
   app.use('/api/knowledge',   uploadLimiter,       require('./routes/knowledge'));
   app.use('/api/zoom',                             require('./routes/zoom'));
+  app.use('/api',                                  require('./routes/batches'));
   app.use('/api/support',     communityLimiter,    require('./routes/support'));
   app.use('/api/freshness',   communityLimiter,    require('./routes/freshness'));
   app.use('/api/notifications',                    require('./routes/notifications'));
@@ -128,6 +129,7 @@ function createApp() {
   app.use('/api/admin',                            require('./routes/admin.ai'));
   app.use('/api/admin',                            require('./routes/admin.support'));
   app.use('/api/admin',                            require('./routes/admin.knowledge'));
+  app.use('/api/admin',                            require('./routes/admin.batches'));
   app.use('/api/admin',                            require('./routes/admin.content'));
   app.use('/api/admin',                            require('./routes/admin.queries'));
 

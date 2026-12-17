@@ -92,7 +92,8 @@ const sources = {
         return docs.map(({ embedding, ...doc }) => ({ doc, embedding }));
       });
       const f = opts.faqFilter || {};
-      return hits.filter((h) => Object.entries(f).every(([k, v]) => v == null || typeof v === 'object' || String(h.doc[k]) === String(v))).slice(0, limit);
+      const match = (val, v) => (v && Array.isArray(v.$in) ? v.$in.some((x) => (x == null ? val == null : String(val) === String(x))) : v == null || String(val) === String(v));
+      return hits.filter((h) => Object.entries(f).every(([k, v]) => match(h.doc[k], v))).slice(0, limit);
     },
     format: (d) => ({
       type: 'faq',

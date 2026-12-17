@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import TopNavBar from '../components/TopNavBar';
 import ChatbotWidget from '../components/ChatbotWidget';
+import OnboardingCard from '../components/OnboardingCard';
 
 const badgeJourney = [
   ['Bronze', '1', 'Training: a course or direct assignment, decided by the mentor based on what you already know.', 'Usually entry'],
@@ -14,6 +15,7 @@ export default function Page0_Overview() {
     <div className="font-body-md text-body-md min-h-screen flex flex-col">
       <TopNavBar active="overview" />
       <main className="flex-1 w-full max-w-4xl mx-auto px-5 md:px-8 py-12 pb-28">
+        <OnboardingCard />
         <header className="mb-10 border-b border-ink-100 pb-6">
           <h1 className="font-display-md text-display-md font-black text-ink-900 mb-3">Vicharanashala Internship</h1>
           <p className="font-body-lg text-body-lg italic text-ink-600 mb-6">

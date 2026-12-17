@@ -16,6 +16,7 @@ import GoldenTicketDetail from './pages/GoldenTicketDetail';
 import FaqReview from './pages/FaqReview';
 import Support from './pages/Support';
 import KnowledgeView from './pages/KnowledgeView';
+import Welcome from './pages/Welcome';
 import SupportNew from './pages/SupportNew';
 import SupportTicket from './pages/SupportTicket';
 
@@ -36,6 +37,7 @@ function App() {
         <Route path='/' element={<Navigate to='/faq' replace />} />
         <Route path='/overview' element={<Page0_Overview />} />
         <Route path='/faq' element={<Page1_FAQ />} />
+        <Route path='/welcome' element={<Welcome />} />
         <Route path='/knowledge/:id' element={<KnowledgeView />} />
         <Route path='/support' element={<Support />} />
         <Route path='/support/new' element={<SupportNew />} />

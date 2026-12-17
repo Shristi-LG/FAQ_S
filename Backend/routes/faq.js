@@ -11,7 +11,8 @@ const validId = (req, res, next) => (mongoose.Types.ObjectId.isValid(req.params.
 // GET /api/faqs — all FAQs in module/question order (optionally ?batch=)
 router.get('/', async (req, res) => {
   const filter = {};
-  if (req.query.batch && mongoose.Types.ObjectId.isValid(req.query.batch)) filter.batch = req.query.batch;
+  // A batch sees its own FAQs plus shared ones (batch: null).
+  if (req.query.batch && mongoose.Types.ObjectId.isValid(req.query.batch)) filter.batch = { $in: [req.query.batch, null] };
   const faqs = await FAQ.find(filter).sort({ moduleNumber: 1, questionNumber: 1 }).lean();
   res.json(faqs);
 });

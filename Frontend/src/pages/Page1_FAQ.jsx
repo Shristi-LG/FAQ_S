@@ -8,6 +8,8 @@ import api from '../lib/axios';
 import useHybridSearch from '../hooks/useHybridSearch';
 import ReportMissingFaq from '../components/ReportMissingFaq';
 import FreshnessBadge from '../components/FreshnessBadge';
+import BatchPicker from '../components/BatchPicker';
+import useBatch from '../store/batchStore';
 
 export default function Page1_FAQ() {
   const [faqs, setFaqs] = useState([]);
@@ -15,10 +17,11 @@ export default function Page1_FAQ() {
   const [searchQuery, setSearchQuery] = useState('');
   const [targetFaqId, setTargetFaqId] = useState('');
 
+  const batch = useBatch((st) => st.current);
   useEffect(() => {
     const fetchFaqs = async () => {
       try {
-        const response = await api.get('/faqs');
+        const response = await api.get('/faqs', { params: { batch: batch || undefined } });
         setFaqs(response.data);
       } catch (error) {
         console.error('Error fetching FAQs:', error);
@@ -27,7 +30,7 @@ export default function Page1_FAQ() {
       }
     };
     fetchFaqs();
-  }, []);
+  }, [batch]);
 
   const searchTerms = searchQuery
     .trim()
@@ -139,6 +142,7 @@ export default function Page1_FAQ() {
               Search the public knowledge base for immediate answers to common technical inquiries.
             </p>
             
+            <BatchPicker className="mb-4" />
             <SearchBar value={searchQuery} onChange={setSearchQuery} />
             {isSearching && (
               <div className="mt-4 max-w-2xl mx-auto text-left">

@@ -10,6 +10,11 @@ const userSchema = new mongoose.Schema(
     active: { type: Boolean, default: true },
     requirePasswordReset: { type: Boolean, default: false },
 
+    // ── Reputation (community points; separate from the trust gate above) ──
+    reputation: { type: Number, default: 0, min: 0 },
+    badges: { type: [{ key: String, awardedAt: { type: Date, default: Date.now }, _id: false }], default: [] },
+    expertPromoted: { type: Boolean, default: false }, // by peer vote or admin
+
     // ── Moderation ──────────────────────────────────────────────────────────
     bannedAt: { type: Date, default: null },
     banReason: { type: String, default: null },
@@ -27,7 +32,7 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.virtual('confidenceTier').get(function () {
-  if (this.confidenceScore >= 10) return 'expert';
+  if (this.expertPromoted || this.confidenceScore >= 10) return 'expert';
   if (this.confidenceScore >= 3)  return 'trusted';
   return 'new';
 });

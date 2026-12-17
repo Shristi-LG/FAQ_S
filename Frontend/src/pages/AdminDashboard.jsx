@@ -282,6 +282,11 @@ export default function AdminDashboard() {
     fetchUsers();
   };
 
+  const setExpert = async (u) => {
+    await api2.post(`/admin/users/${u._id}/expert`, { expert: !u.expertPromoted }).catch(() => {});
+    fetchUsers();
+  };
+
   const moderate = async (u, action) => {
     setUserMsg('');
     try {
@@ -452,7 +457,7 @@ export default function AdminDashboard() {
                   <div key={u._id} className="flex items-center justify-between gap-3 p-4 bg-admin-surface border border-admin-border rounded-xl">
                     <div>
                       <p className="font-body-sm text-body-sm font-medium text-ink-50">{u.name}</p>
-                      <p className="font-label-mono text-label-mono text-ink-400">{u.email} · {u.confidenceScore} pts{u.warningCount ? ` · ${u.warningCount} warning${u.warningCount > 1 ? 's' : ''}` : ''}</p>
+                      <p className="font-label-mono text-label-mono text-ink-400">{u.email} · trust {u.confidenceScore} · rep {u.reputation || 0}{u.expertPromoted ? ' · EXPERT' : ''}{u.warningCount ? ` · ${u.warningCount} warning${u.warningCount > 1 ? 's' : ''}` : ''}</p>
                       {(u.bannedAt || u.isDeleted || (u.suspendedUntil && new Date(u.suspendedUntil) > new Date())) && (
                         <p className="font-label-mono text-label-mono text-error mt-1 uppercase">
                           {u.isDeleted ? 'Deleted' : u.bannedAt ? 'Banned' : `Suspended until ${new Date(u.suspendedUntil).toLocaleDateString()}`}
@@ -461,6 +466,7 @@ export default function AdminDashboard() {
                     </div>
                     {!u.isDeleted && (
                       <div className="flex gap-1 flex-wrap justify-end">
+                        <button onClick={() => setExpert(u)} className="font-label-mono text-label-mono px-2 py-1 rounded border border-admin-border text-primary hover:bg-admin-bg">{u.expertPromoted ? 'Unexpert' : 'Expert'}</button>
                         <button onClick={() => moderate(u, 'warn')} className="font-label-mono text-label-mono px-2 py-1 rounded border border-admin-border text-status-discuss hover:bg-admin-bg">Warn</button>
                         {u.suspendedUntil && new Date(u.suspendedUntil) > new Date()
                           ? <button onClick={() => moderate(u, 'unsuspend')} className="font-label-mono text-label-mono px-2 py-1 rounded border border-admin-border text-conf-high hover:bg-admin-bg">Unsuspend</button>

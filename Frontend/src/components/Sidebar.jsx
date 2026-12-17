@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 // Student navigation beyond FAQ / Forum. Features add their pages here.
 const EXTRA_LINKS = [
   { key: 'saved', to: '/saved', icon: 'bookmark', label: 'Saved' },
+  { key: 'leaderboard', to: '/leaderboard', icon: 'leaderboard', label: 'Leaderboard' },
 ];
 
 export default function Sidebar({ active, isAdmin = false }) {

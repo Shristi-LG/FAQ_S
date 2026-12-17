@@ -38,7 +38,13 @@ const communityLimiter = limiter({ windowMs: 60 * 1000, max: 60, skip: (req) => 
 const uploadLimiter = limiter({ windowMs: 60 * 60 * 1000, max: 30, skip: (req) => req.method === 'GET' });
 const aiLimiter = limiter({ windowMs: 60 * 1000, max: 20 });
 
+// Event subscribers (reputation, notifications, …) register on require.
+function loadSubscribers() {
+  require('./services/reputation');
+}
+
 function createApp() {
+  loadSubscribers();
   const app = express();
   app.set('trust proxy', 1);
 
@@ -96,6 +102,7 @@ function createApp() {
   app.use('/api/drafts',                           require('./routes/drafts'));
   app.use('/api/answers',                          require('./routes/answers'));
   app.use('/api/community',   communityLimiter,        require('./routes/community'));
+  app.use('/api/reputation',                       require('./routes/reputation'));
   app.use('/api/uploads',     uploadLimiter,        require('./routes/uploads'));
   app.use('/api/admin',                            require('./lib/audit').auditAdminMutations);
   app.use('/api/admin',                            require('./routes/admin.moderation'));

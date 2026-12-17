@@ -121,4 +121,35 @@ router.get('/audit-log', authAdmin, async (req, res) => {
   res.json({ items, total, page, pages: Math.ceil(total / 50) });
 });
 
+
+// ── Reputation controls ─────────────────────────────────────────────────────
+const reputationAdmin = express.Router();
+const events = require('../lib/events');
+
+// POST /api/admin/users/:id/expert { expert: boolean }
+reputationAdmin.post('/users/:id/expert', authAdmin, requireObjectIds('id'), validate({ body: z.object({ expert: z.boolean() }) }), async (req, res) => {
+  const user = await User.findOne({ _id: req.params.id, isDeleted: { $ne: true } });
+  if (!user) return res.status(404).json({ error: 'User not found.' });
+  user.expertPromoted = req.body.expert;
+  await user.save();
+  if (req.body.expert) {
+    await require('../services/reputation').checkBadges(user);
+    await events.emit('user.promoted_expert', { user, by: 'admin' });
+  }
+  res.json({ message: req.body.expert ? 'Promoted to Expert.' : 'Expert status removed.' });
+});
+
+// POST /api/admin/users/:id/reputation { delta, reason }
+reputationAdmin.post('/users/:id/reputation', authAdmin, requireObjectIds('id'), validate({ body: z.object({
+  delta: z.number().int().min(-1000).max(1000).refine((n) => n !== 0, 'delta cannot be 0'),
+  reason: z.string().trim().min(3).max(200),
+}) }), async (req, res) => {
+  const { award } = require('../services/reputation');
+  await award(req.params.id, 'admin_adjustment', { delta: req.body.delta, note: req.body.reason });
+  const user = await User.findById(req.params.id).select('reputation').lean();
+  res.json({ message: 'Reputation adjusted.', reputation: user?.reputation });
+});
+
+router.use(reputationAdmin);
+
 module.exports = router;

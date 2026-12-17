@@ -11,7 +11,9 @@ const TIER_BADGE = { expert: '★★★ Expert', trusted: '★★ Trusted' };
 function AuthorTag({ author }) {
   return (
     <span className="font-label-mono text-label-mono text-ink-400">
-      <span className="text-ink-700 font-medium">{author.name}</span>
+      {author._id && author.role === 'student'
+        ? <Link to={`/u/${author._id}`} className="text-ink-700 font-medium hover:text-primary">{author.name}</Link>
+        : <span className="text-ink-700 font-medium">{author.name}</span>}
       {author.role === 'admin' && <span className="ml-2 text-primary">ADMIN</span>}
       {TIER_BADGE[author.tier] && <span className="ml-2 text-conf-high">{TIER_BADGE[author.tier]}</span>}
     </span>

@@ -9,6 +9,7 @@ const QueryCache = require('../models/QueryCache');
 const authAdmin = require('../middleware/authAdmin');
 const { validate } = require('../lib/validate');
 const { requireObjectIds } = require('../lib/objectId');
+const { emit } = require('../lib/events');
 
 const MODELS = { query: Query, comment: Comment, faq: FAQ };
 
@@ -43,8 +44,13 @@ router.post('/reports/resolve', authAdmin, validate({ body: z.object({
 }) }), async (req, res) => {
   const { targetType, targetId, action } = req.body;
   if (action === 'hide') {
-    if (targetType === 'comment') await Comment.updateOne({ _id: targetId }, { isHidden: true });
+    if (targetType === 'comment') {
+      const c = await Comment.findByIdAndUpdate(targetId, { isHidden: true });
+      if (c?.authorModel === 'User') await emit('content.removed', { authorId: c.author, refType: 'comment', refId: c._id });
+    }
     if (targetType === 'query') {
+      const q = await Query.findById(targetId).lean();
+      if (q) await emit('content.removed', { authorId: q.submittedBy, refType: 'query', refId: q._id });
       await Query.updateOne({ _id: targetId }, { status: 'rejected', adminStatus: 'rejected', rejectionReason: 'Removed by moderators after reports.' });
       await QueryCache.deleteOne({ queryId: targetId });
     }

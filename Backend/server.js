@@ -42,6 +42,8 @@ mongoose.connect(MONGODB_URI, {
       console.log(`✅ Unified backend running on port ${PORT}`);
       console.log(`🔒 Environment: ${process.env.NODE_ENV || 'development'}`);
     });
+    // Scheduled jobs (freshness, AI pipelines, retries…)
+    require('./services/cron').start();
     // Retry pending email/SMS deliveries every minute.
     setInterval(() => require('./services/notify').flushOutbox().catch(() => {}), 60 * 1000).unref();
     // Background: embed any FAQs that don't have a vector yet.

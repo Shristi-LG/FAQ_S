@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export default function AccordionCard({ id, title, content, helpfulCount, isVerified, note, shouldOpen = false }) {
+export default function AccordionCard({ id, title, content, helpfulCount, isVerified, note, shouldOpen = false, badge = null }) {
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
@@ -16,7 +16,10 @@ export default function AccordionCard({ id, title, content, helpfulCount, isVeri
       onClick={() => setExpanded(!expanded)}
     >
       <div className={`accordion-header flex justify-between items-center p-4 ${expanded ? 'expanded' : ''}`}>
-        <h4 className="font-body-md text-body-md font-medium text-ink-900">{title}</h4>
+        <div className="flex flex-col gap-1">
+          <h4 className="font-body-md text-body-md font-medium text-ink-900">{title}</h4>
+          {badge}
+        </div>
         <span className={`material-symbols-outlined transition-transform duration-200 ${expanded ? 'text-primary rotate-180' : 'text-ink-400'}`}>
           expand_more
         </span>

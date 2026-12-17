@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import TopNavBar from '../components/TopNavBar';
 import api from '../lib/axiosP2';
 import ReportButton from '../components/ReportButton';
+import FreshnessBadge from '../components/FreshnessBadge';
+import FreshnessVote from '../components/FreshnessVote';
 import useAuthStore from '../store/authStore';
 
 export default function FaqDetail() {
@@ -58,7 +60,8 @@ export default function FaqDetail() {
         {faq && (
           <article className="bg-surface border border-ink-100 rounded-xl p-6">
             <p className="font-label-mono text-label-mono text-primary uppercase mb-2">{faq.displayNumber} · {faq.category}</p>
-            <h1 className="font-headline-md text-headline-md text-ink-900 mb-4">{faq.question}</h1>
+            <h1 className="font-headline-md text-headline-md text-ink-900 mb-2">{faq.question}</h1>
+            <div className="mb-4"><FreshnessBadge faq={faq} /></div>
             <p className="font-body-md text-body-md text-ink-700 whitespace-pre-line">{faq.answer}</p>
             <div className="mt-6 flex items-center gap-3 flex-wrap">
               <button onClick={markHelpful} disabled={helpful}
@@ -78,6 +81,11 @@ export default function FaqDetail() {
               {faq.helpfulCount > 0 && <span className="font-label-mono text-label-mono text-ink-400">{faq.helpfulCount} found this helpful</span>}
             </div>
           </article>
+        )}
+        {faq?.reviewStatus === 'pending_review' && user && (
+          <div className="mt-4 bg-status-discuss/5 border border-status-discuss/30 rounded-xl p-4">
+            <FreshnessVote faqId={faq._id} />
+          </div>
         )}
         {related.length > 0 && (
           <section className="mt-10">

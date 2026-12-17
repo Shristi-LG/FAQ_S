@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import api from '../lib/axios';
 import useHybridSearch from '../hooks/useHybridSearch';
 import ReportMissingFaq from '../components/ReportMissingFaq';
+import FreshnessBadge from '../components/FreshnessBadge';
 
 export default function Page1_FAQ() {
   const [faqs, setFaqs] = useState([]);
@@ -215,6 +216,7 @@ export default function Page1_FAQ() {
                         isVerified={faq.resolvedViaEscalation}
                         note={faq.peerFootnote?.approvedByAdmin ? faq.peerFootnote.text : null}
                         sectionId={faq.sectionId}
+                        badge={faq.reviewStatus && faq.reviewStatus !== 'ok' ? <FreshnessBadge faq={faq} /> : null}
                       />
                     ))}
                   </div>

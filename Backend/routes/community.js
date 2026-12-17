@@ -351,9 +351,7 @@ router.post('/reports', authStudent, validate({ body: z.object({
   if (targetType === 'faq' && (reason === 'outdated' || reason === 'incorrect')) {
     const n = await Report.countDocuments({ targetType: 'faq', target: targetId, reason: { $in: ['outdated', 'incorrect'] }, status: 'open' });
     if (n >= OUTDATED_AUTO_FLAG) {
-      await FAQ.updateOne({ _id: targetId, reviewStatus: 'ok' }, {
-        reviewStatus: 'pending_review', flagType: 'community', flagReason: `${n} users reported this FAQ as outdated or incorrect.`, flaggedAt: new Date(), $inc: { reviewCycle: 1 },
-      });
+      await require('../services/freshness').flag(targetId, { flagType: 'community', reason: `${n} users reported this FAQ as outdated or incorrect.`, by: 'peers' });
     }
   }
   await emit('report.created', { targetType, targetId, reason, reporter: req.user });

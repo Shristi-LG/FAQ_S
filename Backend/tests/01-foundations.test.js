@@ -32,6 +32,17 @@ test('logout revokes the token server-side', async () => {
   assert.equal(replay.status, 401);
 });
 
+test('logout-all ends every session of the user', async () => {
+  const { agent, user } = await h.studentAgent(app, { password: 'password123' });
+  const other = h.request.agent(app);
+  assert.equal((await other.post('/api/auth/login').send({ email: user.email, password: 'password123' })).status, 200);
+  assert.equal((await other.get('/api/auth/me')).status, 200);
+
+  assert.equal((await agent.post('/api/auth/logout-all')).status, 200);
+  assert.equal((await other.get('/api/auth/me')).status, 401);
+  assert.equal((await agent.get('/api/auth/me')).status, 401);
+});
+
 test('ban kills live sessions and blocks login; unban restores', async () => {
   const { agent: admin } = await h.adminAgent(app);
   const { agent, user } = await h.studentAgent(app, { password: 'password123' });
@@ -82,4 +93,20 @@ test('admin mutations land in the audit log', async () => {
   await new Promise((r) => setTimeout(r, 50));
   const res = await admin.get('/api/admin/audit-log?action=warn');
   assert.ok(res.body.items.some((i) => i.adminEmail === a.email && i.targetId === String(user._id)));
+});
+
+test('audit log redacts passwords and secrets', async () => {
+  const { agent: admin } = await h.adminAgent(app);
+  const created = await admin.post('/api/admin/users').send({ name: 'New Student', email: 'redact@test.dev', password: 'supersecret123' });
+  assert.equal(created.status, 201);
+  await new Promise((r) => setTimeout(r, 50));
+  const res = await admin.get('/api/admin/audit-log?action=POST');
+  const entry = res.body.items.find((i) => i.details?.email === 'redact@test.dev');
+  assert.ok(entry, 'user creation was audited');
+  assert.equal(entry.details.password, '***');
+  assert.ok(!JSON.stringify(res.body).includes('supersecret123'));
+
+  const { redact } = require('../lib/audit');
+  assert.deepEqual(redact({ zoom: { clientSecret: 'x', apiKey: 'y', name: 'ok' }, list: [{ token: 'z' }] }),
+    { zoom: { clientSecret: '***', apiKey: '***', name: 'ok' }, list: [{ token: '***' }] });
 });

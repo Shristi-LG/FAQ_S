@@ -15,6 +15,11 @@ const userSchema = new mongoose.Schema(
     badges: { type: [{ key: String, awardedAt: { type: Date, default: Date.now }, _id: false }], default: [] },
     expertPromoted: { type: Boolean, default: false }, // by peer vote or admin
 
+    // ── Golden Ticket ───────────────────────────────────────────────────────
+    // null = starting grant not yet given (granted lazily on first use).
+    spurtiPoints: { type: Number, default: null, min: 0 },
+    lastGoldenAt: { type: Date, default: null },
+
     // ── Moderation ──────────────────────────────────────────────────────────
     bannedAt: { type: Date, default: null },
     banReason: { type: String, default: null },

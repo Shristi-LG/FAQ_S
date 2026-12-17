@@ -11,6 +11,8 @@ import Leaderboard from './pages/Leaderboard';
 import Profile from './pages/Profile';
 import Notifications from './pages/Notifications';
 import Account from './pages/Account';
+import Golden from './pages/Golden';
+import GoldenTicketDetail from './pages/GoldenTicketDetail';
 
 // Admin (charts, many sections) is loaded on demand to keep the public bundle small.
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
@@ -37,6 +39,8 @@ function App() {
         <Route path='/u/:id' element={<Profile />} />
         <Route path='/notifications' element={<Notifications />} />
         <Route path='/account' element={<Account />} />
+        <Route path='/golden' element={<Golden />} />
+        <Route path='/golden/ticket/:id' element={<GoldenTicketDetail />} />
         <Route path='/login' element={<Login />} />
         <Route path='/admin' element={<AdminDashboard />} />
       </Routes>

@@ -42,6 +42,7 @@ const aiLimiter = limiter({ windowMs: 60 * 1000, max: 20 });
 function loadSubscribers() {
   require('./services/reputation');
   require('./services/notify');
+  require('./services/golden');
 }
 
 function createApp() {
@@ -103,12 +104,15 @@ function createApp() {
   app.use('/api/drafts',                           require('./routes/drafts'));
   app.use('/api/answers',                          require('./routes/answers'));
   app.use('/api/community',   communityLimiter,        require('./routes/community'));
+  app.use('/api/golden',      communityLimiter,    require('./routes/golden'));
+  app.get('/api/features', async (req, res) => res.json(await require('./lib/config').allFlags()));
   app.use('/api/notifications',                    require('./routes/notifications'));
   app.use('/api/reputation',                       require('./routes/reputation'));
   app.use('/api/uploads',     uploadLimiter,        require('./routes/uploads'));
   app.use('/api/admin',                            require('./lib/audit').auditAdminMutations);
   app.use('/api/admin',                            require('./routes/admin.moderation'));
   app.use('/api/admin',                            require('./routes/admin.reports'));
+  app.use('/api/admin',                            require('./routes/admin.platform'));
   app.use('/api/admin',                            require('./routes/admin.content'));
   app.use('/api/admin',                            require('./routes/admin.queries'));
 

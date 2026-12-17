@@ -1,12 +1,19 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import useFeatures from '../store/featureStore';
 
 // Student navigation beyond FAQ / Forum. Features add their pages here.
 const EXTRA_LINKS = [
   { key: 'saved', to: '/saved', icon: 'bookmark', label: 'Saved' },
-  { key: 'leaderboard', to: '/leaderboard', icon: 'leaderboard', label: 'Leaderboard' },
+  { key: 'leaderboard', to: '/leaderboard', icon: 'leaderboard', label: 'Leaderboard', feature: 'leaderboard' },
+  { key: 'golden', to: '/golden', icon: 'confirmation_number', label: 'Golden Ticket', feature: 'golden_ticket' },
 ];
 
 export default function Sidebar({ active, isAdmin = false }) {
+  const { flags, load } = useFeatures();
+  useEffect(() => { load(); }, [load]);
+  const links = EXTRA_LINKS.filter((l) => !l.feature || (flags && flags[l.feature]));
+
   return (
     <aside className="hidden md:flex flex-col h-full py-gutter gap-2 bg-surface-bright dark:bg-admin-bg font-body-md text-body-md font-label-mono text-label-mono w-sidebar-width h-screen sticky top-header-height border-r-[1.5px] border-ink-100 dark:border-admin-border flat no shadows">
       <div className="px-4 py-4 border-b border-ink-100 mb-2">
@@ -22,7 +29,7 @@ export default function Sidebar({ active, isAdmin = false }) {
           <span className="material-symbols-outlined text-lg">forum</span>
           <span className="font-body-sm text-body-sm">Discussion Forum</span>
         </Link>
-        {EXTRA_LINKS.map((l) => (
+        {links.map((l) => (
           <Link key={l.key} to={l.to} className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${active === l.key ? 'bg-ink-100 dark:bg-admin-surface text-primary dark:text-primary-fixed-dim font-bold border-l-2 border-primary-container' : 'text-ink-700 dark:text-ink-200 hover:bg-ink-50 dark:hover:bg-admin-surface'}`}>
             <span className="material-symbols-outlined text-lg">{l.icon}</span>
             <span className="font-body-sm text-body-sm">{l.label}</span>

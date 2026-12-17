@@ -61,6 +61,7 @@ async function verify(faqId, by) {
   );
   if (!faq) throw httpError(404, 'FAQ not found.');
   await FreshReviewLog.create({ faq: faq._id, action: 'verified', by, reviewCycle: faq.reviewCycle });
+  await require('./faqService').closeContentReports(faq._id, 'faq_verified');
   return faq;
 }
 

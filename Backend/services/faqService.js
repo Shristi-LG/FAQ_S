@@ -1,4 +1,5 @@
 const FAQ = require('../models/FAQ');
+const Report = require('../models/Report');
 const { indexFaq, invalidateVectors } = require('./search');
 
 /**
@@ -45,8 +46,24 @@ async function updateFaq(id, patch) {
     Object.assign(update, { reviewStatus: 'ok', flagType: null, flagReason: null, flaggedAt: null });
   }
   const faq = await FAQ.findByIdAndUpdate(id, update, { returnDocument: 'after', runValidators: true });
-  if (faq && (update.question || update.answer)) indexFaq(faq).catch(() => {});
+  if (faq && (update.question || update.answer)) {
+    indexFaq(faq).catch(() => {});
+    await closeContentReports(faq._id, 'faq_updated');
+  }
   return faq;
+}
+
+/**
+ * Once an FAQ has been fixed or re-verified, its open "outdated" / "incorrect"
+ * reports are dealt with: close them, so they leave the reports queue and the
+ * next report starts a fresh count toward the 3-report review trigger.
+ * Other reasons (spam, offensive…) stay open for moderators.
+ */
+async function closeContentReports(faqId, resolution) {
+  await Report.updateMany(
+    { targetType: 'faq', target: faqId, status: 'open', reason: { $in: ['outdated', 'incorrect'] } },
+    { status: 'resolved', resolution }
+  );
 }
 
 async function deleteFaq(id) {
@@ -55,4 +72,4 @@ async function deleteFaq(id) {
   return faq;
 }
 
-module.exports = { createFaq, updateFaq, deleteFaq };
+module.exports = { createFaq, updateFaq, deleteFaq, closeContentReports };

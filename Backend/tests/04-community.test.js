@@ -104,6 +104,33 @@ test('reports: 3 outdated reports flag an FAQ for review; admin resolves', async
   assert.match(r.body.message, /3 report/);
 });
 
+test('fixing a reported FAQ closes its outdated reports; one new report does not re-flag', async () => {
+  const FAQ = require('../models/FAQ');
+  const Report = require('../models/Report');
+  const report = async (faq, reason = 'outdated') => {
+    const { agent } = await h.studentAgent(app);
+    return agent.post('/api/community/reports').send({ targetType: 'faq', targetId: String(faq._id), reason });
+  };
+  const { agent: admin } = await h.adminAgent(app);
+
+  // Path 1: review queue → "still correct"
+  const a = await h.makeFaq();
+  for (let i = 0; i < 3; i++) await report(a);
+  await report(a, 'spam'); // unrelated report stays open for moderators
+  assert.equal((await admin.post(`/api/admin/faq-review/${a._id}/verify`)).status, 200);
+  assert.equal(await Report.countDocuments({ target: a._id, status: 'open' }), 1);
+  await report(a);
+  assert.equal((await FAQ.findById(a._id).lean()).reviewStatus, 'ok', 'a single new report must not re-flag');
+
+  // Path 2: editing the answer from FAQ management
+  const b = await h.makeFaq();
+  for (let i = 0; i < 3; i++) await report(b, 'incorrect');
+  assert.equal((await admin.patch(`/api/admin/faqs/${b._id}`).send({ answer: 'Corrected answer.' })).status, 200);
+  assert.equal(await Report.countDocuments({ target: b._id, status: 'open' }), 0);
+  const closed = await Report.findOne({ target: b._id }).lean();
+  assert.equal(closed.status, 'resolved');
+});
+
 test('image upload accepts real images only', async () => {
   const { agent } = await h.studentAgent(app);
   const png = Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d4944415478da63f8ffff3f0005fe02fea7d6a4c00000000049454e44ae426082', 'hex');

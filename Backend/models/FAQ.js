@@ -24,6 +24,8 @@ const faqSchema = new mongoose.Schema({
   batch: { type: mongoose.Schema.Types.ObjectId, ref: 'Batch', default: null },
   // Review workflow: ok → pending_review (stale / reported / AI audit) → ok or escalated
   reviewStatus: { type: String, enum: ['ok', 'pending_review', 'escalated'], default: 'ok' },
+  aiAudit: { type: mongoose.Schema.Types.Mixed, default: null },
+  lastAuditedAt: { type: Date, default: null },
   flagType: { type: String, enum: [null, 'auto', 'community', 'ai_audit', 'manual'], default: null },
   flagReason: { type: String, default: null },
   reviewCycle: { type: Number, default: 0 },

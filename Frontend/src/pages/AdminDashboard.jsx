@@ -68,6 +68,23 @@ function QueryDrawer({ query, onClose, onRefresh }) {
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState('');
 
+  const runAi = async () => {
+    setLoading(true); setMsg('');
+    try {
+      const r = await api2.post(`/admin/queries/${query._id}/run-ai`);
+      const d = r.data;
+      setMsg(d.decision === 'posted' ? `AI posted an answer (${Math.round(d.confidence * 100)}% confident).`
+        : d.decision === 'review' ? `AI drafted an answer (${Math.round(d.confidence * 100)}%) — see AI Answers to approve it.`
+        : `AI wasn't confident enough (${Math.round(d.confidence * 100)}%). Answer it manually.`);
+      if (d.decision === 'review' || d.decision === 'escalated') { setAnswer(d.answer || ''); }
+      if (d.decision === 'posted') setTimeout(() => { onRefresh(); onClose(); }, 1200);
+    } catch (err) {
+      setMsg(err?.response?.data?.error || 'AI run failed.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const act = async (action, body = {}) => {
     setLoading(true); setMsg('');
     try {
@@ -142,6 +159,12 @@ function QueryDrawer({ query, onClose, onRefresh }) {
             <button onClick={() => act('approve-trusted')} disabled={loading}
               className="px-3 py-1.5 bg-admin-bg border border-conf-high/40 text-conf-high font-body-sm text-body-sm rounded-lg hover:bg-conf-high/10 transition-colors">
               ✓ Approve Community Answer
+            </button>
+          )}
+          {['posted', 'in_progress'].includes(query.status) && (
+            <button onClick={runAi} disabled={loading}
+              className="px-3 py-1.5 bg-admin-bg border border-admin-border text-ink-200 font-body-sm text-body-sm rounded-lg hover:border-primary hover:text-primary transition-colors flex items-center gap-1">
+              <span className="material-symbols-outlined text-base">auto_awesome</span>Run AI
             </button>
           )}
           <button onClick={() => setMode(mode === 'faq' ? 'view' : 'faq')}

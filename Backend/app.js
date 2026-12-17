@@ -44,6 +44,8 @@ function loadSubscribers() {
   require('./services/notify');
   require('./services/golden');
   require('./services/freshness');
+  require('./services/ai/autoAnswer');
+  require('./services/ai/faqAudit');
 }
 
 function createApp() {
@@ -107,6 +109,7 @@ function createApp() {
   app.use('/api/community',   communityLimiter,        require('./routes/community'));
   app.use('/api/golden',      communityLimiter,    require('./routes/golden'));
   app.get('/api/features', async (req, res) => res.json(await require('./lib/config').allFlags()));
+  app.use('/api/ask-ai',      aiLimiter,          require('./routes/ai'));
   app.use('/api/freshness',   communityLimiter,    require('./routes/freshness'));
   app.use('/api/notifications',                    require('./routes/notifications'));
   app.use('/api/reputation',                       require('./routes/reputation'));
@@ -116,6 +119,7 @@ function createApp() {
   app.use('/api/admin',                            require('./routes/admin.reports'));
   app.use('/api/admin',                            require('./routes/admin.platform'));
   app.use('/api/admin',                            require('./routes/admin.review'));
+  app.use('/api/admin',                            require('./routes/admin.ai'));
   app.use('/api/admin',                            require('./routes/admin.content'));
   app.use('/api/admin',                            require('./routes/admin.queries'));
 

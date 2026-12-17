@@ -9,13 +9,15 @@
     "dev": "node --watch server.js",
     "seed": "node scripts/seedFaqs.js",
     "seed:admin": "node scripts/seedAdmin.js",
-    "seed:categories": "node scripts/seedCategories.js"
+    "seed:categories": "node scripts/seedCategories.js",
+    "embed": "node scripts/embedFaqs.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",

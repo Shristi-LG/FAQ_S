@@ -49,12 +49,21 @@ const querySchema = new mongoose.Schema(
 
     // 384-dim MiniLM vector — populated by similarity service
     // Stored as array of numbers; Atlas Vector Search index defined on this field
-    embedding: { type: [Number], default: [] },
+    embedding: { type: [Number], default: [], select: false },
 
     notifyEmail: { type: Boolean, default: true }, // submitter email pref at time of submission
   },
   { timestamps: true }
 );
+
+// Re-embed when the title or answer changes (keeps semantic search fresh).
+querySchema.pre('save', function () {
+  this.$locals.reindex = !this.isNew && (this.isModified('title') || this.isModified('answer'));
+});
+querySchema.post('save', function (doc) {
+  if (!doc.$locals.reindex) return;
+  setImmediate(() => require('../services/search').indexQuery(doc._id).catch(() => {}));
+});
 
 // Indexes
 querySchema.index({ submittedBy: 1 });
@@ -64,6 +73,7 @@ querySchema.index({ voteCount: -1 });
 querySchema.index({ createdAt: 1 });
 querySchema.index({ category: 1 });
 querySchema.index({ tags: 1 });
+querySchema.index({ title: 'text', answer: 'text', tags: 'text' }, { weights: { title: 10, tags: 5, answer: 2 }, name: 'query_text' });
 
 // NOTE: Atlas Vector Search index must be created manually in Atlas UI:
 //   Field: embedding | Dimensions: 384 | Similarity: cosine

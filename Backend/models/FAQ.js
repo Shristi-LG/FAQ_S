@@ -18,6 +18,16 @@ const faqSchema = new mongoose.Schema({
   gapScore: { type: Number, default: 0 },                   // Computed nightly by gapTracker.js
   phase: { type: [String], default: [] },                   // e.g. ["may", "june"] for deadline surfacing
   popularBadge: { type: Boolean, default: false },          // Admin-toggled, shows 🔥 badge
+  tags: { type: [String], default: [] },
+
+  // 384-dim MiniLM embedding (services/embeddings.js). Excluded from normal
+  // reads; Atlas users can put a vector index on it (ATLAS_VECTOR_INDEX).
+  embedding: { type: [Number], default: undefined, select: false },
 }, { timestamps: true });
+
+faqSchema.index(
+  { question: 'text', answer: 'text', category: 'text', tags: 'text' },
+  { weights: { question: 10, tags: 5, category: 3, answer: 1 }, name: 'faq_text' }
+);
 
 module.exports = mongoose.model('FAQ', faqSchema);

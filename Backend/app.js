@@ -82,6 +82,7 @@ function createApp() {
   // ─── Routes ───────────────────────────────────────────────────────────────
   app.use('/api/health',                           require('./routes/health'));
   app.use('/api/faqs',        postLimiter,         require('./routes/faq'));
+  app.use('/api/search',      searchLimiter,       require('./routes/search'));
   app.use('/api/auth/login',  authLimiter);
   app.use('/api/auth',                             require('./routes/auth'));
   app.use('/api/admin/auth/login', authLimiter);

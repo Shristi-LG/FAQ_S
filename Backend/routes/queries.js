@@ -7,6 +7,8 @@ const QueryVote = require('../models/QueryVote');
 const Draft = require('../models/Draft');
 const authStudent = require('../middleware/authStudent');
 const { isSimilar } = require('../services/similarity');
+const { embed } = require('../services/embeddings');
+const { indexQuery } = require('../services/search');
 
 const CACHE_TTL_DAYS = 15;
 
@@ -33,10 +35,12 @@ router.post('/', authStudent, async (req, res) => {
     })
       .sort({ createdAt: -1 })
       .limit(500)
+      .select('+embedding')
       .lean();
 
+    const titleVec = await embed(trimmedTitle).catch(() => null);
     for (const q of recentQueries) {
-      const result = isSimilar(trimmedTitle, q.title, null, q.embedding);
+      const result = isSimilar(trimmedTitle, q.title, titleVec, q.embedding);
       if (!result.similar) continue;
 
       const isOwn = q.submittedBy.toString() === req.user._id.toString();
@@ -92,6 +96,7 @@ router.post('/', authStudent, async (req, res) => {
       status: 'posted',
       adminStatus: 'pending',
       voteCount: 1,
+      ...(titleVec ? { embedding: titleVec } : {}),
     });
 
     // Add to 15-day cache

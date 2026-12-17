@@ -3,7 +3,9 @@ import TopNavBar from '../components/TopNavBar';
 import SearchBar from '../components/SearchBar';
 import AccordionCard from '../components/AccordionCard';
 import ChatbotWidget from '../components/ChatbotWidget';
+import { Link } from 'react-router-dom';
 import api from '../lib/axios';
+import useHybridSearch from '../hooks/useHybridSearch';
 
 export default function Page1_FAQ() {
   const [faqs, setFaqs] = useState([]);
@@ -31,18 +33,16 @@ export default function Page1_FAQ() {
     .split(/\s+/)
     .filter(Boolean);
   const isSearching = searchTerms.length > 0;
-  const searchResults = isSearching
+  // Server-side hybrid (keyword + semantic) search; falls back to a local
+  // substring filter if the search API is unreachable.
+  const remote = useHybridSearch(searchQuery);
+  const localResults = isSearching
     ? faqs.filter((faq) => {
-        const searchableText = [
-          faq.displayNumber,
-          faq.question,
-          faq.answer,
-          faq.category,
-        ].join(' ').toLowerCase();
-
+        const searchableText = [faq.displayNumber, faq.question, faq.answer, faq.category].join(' ').toLowerCase();
         return searchTerms.every((term) => searchableText.includes(term));
-      })
+      }).map((faq) => ({ type: 'faq', id: faq._id, title: faq.question, body: faq.answer, category: faq.category, displayNumber: faq.displayNumber, url: `/faq/${faq._id}` }))
     : [];
+  const searchResults = remote.error ? localResults : remote.results;
 
   const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const highlightMatches = (text) => {
@@ -141,27 +141,35 @@ export default function Page1_FAQ() {
             {isSearching && (
               <div className="mt-4 max-w-2xl mx-auto text-left">
                 <p className="mb-2 font-body-sm text-body-sm text-ink-500">
-                  {searchResults.length} match{searchResults.length === 1 ? '' : 'es'} found for "{searchQuery.trim()}"
+                  {remote.loading ? 'Searching…' : `${searchResults.length} match${searchResults.length === 1 ? '' : 'es'} found for "${searchQuery.trim()}"`}
+                  {remote.semantic && !remote.loading && <span className="text-ink-400"> · semantic search on</span>}
                 </p>
                 {searchResults.length > 0 ? (
-                  <div className="max-h-80 overflow-y-auto rounded-lg border border-ink-100 bg-surface shadow-sm divide-y divide-ink-100">
-                    {searchResults.map((faq) => (
-                      <button
-                        key={faq._id}
-                        type="button"
-                        onClick={() => jumpToFaq(faq._id)}
-                        className="block w-full text-left px-4 py-3 hover:bg-ink-50 transition-colors"
-                      >
-                        <span className="block font-label-mono text-label-mono text-primary mb-1">
-                          {faq.displayNumber} · {faq.category}
-                        </span>
-                        <span className="block font-body-md text-body-md font-medium text-ink-900">
-                          {highlightMatches(faq.question)}
-                        </span>
-                        <span className="block mt-1 font-body-sm text-body-sm text-ink-600 line-clamp-2">
-                          {highlightMatches(getMatchSnippet(faq))}
-                        </span>
-                      </button>
+                  <div className="max-h-96 overflow-y-auto rounded-lg border border-ink-100 bg-surface shadow-sm divide-y divide-ink-100">
+                    {searchResults.map((r) => (
+                      <div key={`${r.type}-${r.id}`} className="flex items-start gap-2 px-4 py-3 hover:bg-ink-50 transition-colors">
+                        <button
+                          type="button"
+                          onClick={() => (r.type === 'faq' ? jumpToFaq(r.id) : window.location.assign(r.url))}
+                          className="block flex-1 text-left"
+                        >
+                          <span className="block font-label-mono text-label-mono text-primary mb-1">
+                            {r.type === 'faq' ? `${r.displayNumber} · ${r.category}` : r.type === 'community' ? 'Community answer' : r.category || 'Knowledge base'}
+                            {r.semanticScore > 0 && <span className="text-ink-400"> · {Math.round(r.semanticScore * 100)}% match</span>}
+                          </span>
+                          <span className="block font-body-md text-body-md font-medium text-ink-900">
+                            {highlightMatches(r.title)}
+                          </span>
+                          <span className="block mt-1 font-body-sm text-body-sm text-ink-600 line-clamp-2">
+                            {highlightMatches(getMatchSnippet({ question: r.title, answer: r.body, category: r.category }))}
+                          </span>
+                        </button>
+                        {r.type === 'faq' && (
+                          <Link to={r.url} title="Open FAQ page" className="text-ink-400 hover:text-primary">
+                            <span className="material-symbols-outlined text-lg">open_in_new</span>
+                          </Link>
+                        )}
+                      </div>
                     ))}
                   </div>
                 ) : (

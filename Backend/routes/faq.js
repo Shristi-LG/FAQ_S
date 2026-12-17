@@ -2,60 +2,39 @@ const express = require('express');
 const router = express.Router();
 const mongoose = require('mongoose');
 const FAQ = require('../models/FAQ');
+const { relatedFaqs } = require('../services/search');
 
-// Middleware to prevent caching for all routes in this router
-router.use((req, res, next) => {
-  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-  res.set('Pragma', 'no-cache');
-  res.set('Expires', '0');
-  next();
-});
+const validId = (req, res, next) => (mongoose.Types.ObjectId.isValid(req.params.id)
+  ? next()
+  : res.status(400).json({ error: 'Invalid FAQ ID format' }));
 
-// GET /api/faqs
-// Fetch all FAQs, sorted by moduleNumber and questionNumber for correct sequencing
+// GET /api/faqs — all FAQs in module/question order (optionally ?batch=)
 router.get('/', async (req, res) => {
-  try {
-    const faqs = await FAQ.find({})
-      .sort({ moduleNumber: 1, questionNumber: 1 })
-      .lean() // Optimize query performance with lean()
-      .exec();
-    
-    res.json(faqs);
-  } catch (error) {
-    if (process.env.NODE_ENV === 'development') {
-      console.error('Error fetching FAQs:', error);
-    }
-    res.status(500).json({ error: 'Server error fetching FAQs' });
-  }
+  const filter = {};
+  if (req.query.batch && mongoose.Types.ObjectId.isValid(req.query.batch)) filter.batch = req.query.batch;
+  const faqs = await FAQ.find(filter).sort({ moduleNumber: 1, questionNumber: 1 }).lean();
+  res.json(faqs);
 });
 
-// POST /api/faqs/:id/helpful
-// Increment helpful count
-// Security: Validate ObjectId, rate-limited
-router.post('/:id/helpful', async (req, res) => {
-  try {
-    // Validate ObjectId format
-    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-      return res.status(400).json({ error: 'Invalid FAQ ID format' });
-    }
+// GET /api/faqs/:id — single FAQ (shareable detail page)
+router.get('/:id', validId, async (req, res) => {
+  const faq = await FAQ.findById(req.params.id).lean();
+  if (!faq) return res.status(404).json({ error: 'FAQ not found' });
+  res.json(faq);
+});
 
-    const faq = await FAQ.findByIdAndUpdate(
-      req.params.id, 
-      { $inc: { helpfulCount: 1 } },
-      { new: true }
-    );
+// GET /api/faqs/:id/related — semantically similar FAQs
+router.get('/:id/related', validId, async (req, res) => {
+  const related = await relatedFaqs(req.params.id, Math.min(parseInt(req.query.limit) || 5, 10));
+  if (!related) return res.status(404).json({ error: 'FAQ not found' });
+  res.json(related);
+});
 
-    if (!faq) {
-      return res.status(404).json({ error: 'FAQ not found' });
-    }
-
-    res.json(faq);
-  } catch (error) {
-    if (process.env.NODE_ENV === 'development') {
-      console.error('Error incrementing helpful count:', error);
-    }
-    res.status(500).json({ error: 'Server error updating helpful count' });
-  }
+// POST /api/faqs/:id/helpful — increment helpful count (rate-limited)
+router.post('/:id/helpful', validId, async (req, res) => {
+  const faq = await FAQ.findByIdAndUpdate(req.params.id, { $inc: { helpfulCount: 1 } }, { new: true });
+  if (!faq) return res.status(404).json({ error: 'FAQ not found' });
+  res.json(faq);
 });
 
 module.exports = router;

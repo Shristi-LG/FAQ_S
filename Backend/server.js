@@ -40,6 +40,8 @@ mongoose.connect(MONGODB_URI, {
       console.log(`✅ Unified backend running on port ${PORT}`);
       console.log(`🔒 Environment: ${process.env.NODE_ENV || 'development'}`);
     });
+    // Background: embed any FAQs that don't have a vector yet.
+    require('./services/search').backfillFaqEmbeddings((m) => console.log(`🔎 ${m}`)).catch((e) => console.warn('Embedding backfill failed:', e.message));
   })
   .catch((err) => {
     console.error('❌ MongoDB connection error:', err.message);

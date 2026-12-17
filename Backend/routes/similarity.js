@@ -3,6 +3,8 @@ const router = express.Router();
 const Query = require('../models/Query');
 const authStudent = require('../middleware/authStudent');
 const { isSimilar } = require('../services/similarity');
+const { embed } = require('../services/embeddings');
+const { hybridSearch } = require('../services/search');
 
 /**
  * POST /api/similarity/scan
@@ -30,14 +32,17 @@ router.post('/scan', authStudent, async (req, res) => {
     })
       .sort({ createdAt: -1 })
       .limit(500)
+      .select('+embedding')
       .populate('category', 'name')
       .lean();
+
+    const titleVec = await embed(trimmedTitle).catch(() => null);
 
     const communityMatches = [];
     let selfDuplicate = null;
 
     for (const q of recentQueries) {
-      const result = isSimilar(trimmedTitle, q.title, null, q.embedding);
+      const result = isSimilar(trimmedTitle, q.title, titleVec, q.embedding);
 
       if (!result.similar) continue;
 
@@ -75,8 +80,14 @@ router.post('/scan', authStudent, async (req, res) => {
       }
     }
 
+    // Official FAQ matches (strong semantic or keyword hits only)
+    const { results: faqHits } = await hybridSearch(trimmedTitle, { limit: 3, sources: ['faq'], vector: titleVec });
+    const faqMatches = faqHits
+      .filter((r) => (titleVec ? r.semanticScore >= 0.6 : r.keywordScore >= 1.5))
+      .map((r) => ({ _id: r.id, question: r.title, answer: r.body, category: r.category, displayNumber: r.displayNumber, score: r.semanticScore || r.keywordScore }));
+
     res.json({
-      faqMatches: [], // TODO: query Page 1 FAQ collection after DB integration
+      faqMatches,
       communityMatches,
       selfDuplicate,
     });

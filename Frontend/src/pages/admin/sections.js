@@ -11,11 +11,15 @@ import Jobs from './Jobs';
 import AiQueue from './AiQueue';
 import AiSettings from './AiSettings';
 import AiLogs from './AiLogs';
+import SupportInbox from './SupportInbox';
+import SupportCategories from './SupportCategories';
 import AuditLog from './AuditLog';
 
 export const ADMIN_SECTIONS = [
   { key: 'analytics', label: 'Analytics', Component: Analytics },
   { key: 'faqs', label: 'FAQs', Component: FaqManager },
+  { key: 'support', label: 'Support', Component: SupportInbox },
+  { key: 'support-categories', label: 'Support Categories', Component: SupportCategories },
   { key: 'ai-queue', label: 'AI Answers', Component: AiQueue },
   { key: 'review', label: 'FAQ Review', Component: FaqReviewAdmin },
   { key: 'unresolved', label: 'Missing FAQs', Component: UnresolvedSearches },

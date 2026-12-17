@@ -14,6 +14,9 @@ import Account from './pages/Account';
 import Golden from './pages/Golden';
 import GoldenTicketDetail from './pages/GoldenTicketDetail';
 import FaqReview from './pages/FaqReview';
+import Support from './pages/Support';
+import SupportNew from './pages/SupportNew';
+import SupportTicket from './pages/SupportTicket';
 
 // Admin (charts, many sections) is loaded on demand to keep the public bundle small.
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
@@ -32,6 +35,9 @@ function App() {
         <Route path='/' element={<Navigate to='/faq' replace />} />
         <Route path='/overview' element={<Page0_Overview />} />
         <Route path='/faq' element={<Page1_FAQ />} />
+        <Route path='/support' element={<Support />} />
+        <Route path='/support/new' element={<SupportNew />} />
+        <Route path='/support/:id' element={<SupportTicket />} />
         <Route path='/faq/review' element={<FaqReview />} />
         <Route path='/faq/:id' element={<FaqDetail />} />
         <Route path='/forum' element={<Page2_Forum />} />

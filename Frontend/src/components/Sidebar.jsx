@@ -7,6 +7,7 @@ const EXTRA_LINKS = [
   { key: 'saved', to: '/saved', icon: 'bookmark', label: 'Saved' },
   { key: 'leaderboard', to: '/leaderboard', icon: 'leaderboard', label: 'Leaderboard', feature: 'leaderboard' },
   { key: 'review', to: '/faq/review', icon: 'fact_check', label: 'Review FAQs', feature: 'faq_freshness' },
+  { key: 'support', to: '/support', icon: 'support_agent', label: 'Support', feature: 'support_tickets' },
   { key: 'golden', to: '/golden', icon: 'confirmation_number', label: 'Golden Ticket', feature: 'golden_ticket' },
 ];
 

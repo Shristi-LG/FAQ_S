@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const SearchLog = require('../models/SearchLog');
 const UnresolvedSearch = require('../models/UnresolvedSearch');
 
@@ -5,17 +6,44 @@ function normalize(q) {
   return String(q || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
 }
 
-/** Installed as routes/search hooks.afterSearch — logs every search. */
+// Keystroke searches closer together than this are one search being typed.
+const TYPING_WINDOW_MS = 20 * 1000;
+
+function searcherKey(req) {
+  if (req.user?._id) return `u:${req.user._id}`;
+  const raw = `${req.ip || ''}|${req.get?.('user-agent') || ''}`;
+  return `a:${crypto.createHash('sha256').update(raw).digest('hex').slice(0, 24)}`;
+}
+
+/**
+ * Installed as routes/search hooks.afterSearch — logs every search.
+ * The FAQ page searches as you type, so "when do", "when do i get my sti",
+ * "when do i get my stipend" from one person within a few seconds update a
+ * single entry (the final query) instead of logging every fragment.
+ */
 async function logSearch({ req, q, results, latencyMs, semantic }) {
-  const log = await SearchLog.create({
+  const now = new Date();
+  const normalized = normalize(q);
+  const searcher = searcherKey(req);
+  const fields = {
     query: q.slice(0, 500),
-    normalized: normalize(q),
+    normalized,
     resultsCount: results.length,
     topScore: results[0]?.confidence || 0,
     latencyMs,
     semantic,
     user: req.user?._id || null,
-  });
+    searcher,
+    lastAt: now,
+  };
+
+  const prev = await SearchLog.findOne({ searcher, lastAt: { $gte: new Date(now - TYPING_WINDOW_MS) } }).sort({ lastAt: -1 });
+  const sameTyping = prev && !prev.clicked && (normalized.startsWith(prev.normalized) || prev.normalized.startsWith(normalized));
+  if (sameTyping) {
+    await SearchLog.updateOne({ _id: prev._id }, fields);
+    return String(prev._id);
+  }
+  const log = await SearchLog.create(fields);
   return String(log._id);
 }
 

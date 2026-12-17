@@ -26,6 +26,25 @@ test('searches are logged, zero results feed analytics', async () => {
   assert.equal(res.body.stats.faqs, 1);
 });
 
+test('search-as-you-type fragments are logged as one search', async () => {
+  const SearchLog = require('../models/SearchLog');
+  const before = await SearchLog.countDocuments();
+  const search = (q, ua = 'browser-A') => h.request(app).get('/api/search').query({ q }).set('User-Agent', ua);
+
+  const ids = [];
+  for (const q of ['when do', 'when do i get my sti', 'when do i get my stipend']) ids.push((await search(q)).body.searchId);
+  assert.equal(new Set(ids).size, 1, 'typing one query reuses one log entry');
+  assert.equal((await SearchLog.findById(ids[0]).lean()).query, 'when do i get my stipend');
+
+  await search('when do', 'browser-B'); // someone else → their own entry
+  await search('offer letter'); // a new query → new entry
+  const clicked = (await search('offer letter please')).body.searchId; // still typing → same entry
+  await h.request(app).post(`/api/search/${clicked}/click`).send({ id: 'x', type: 'faq' });
+  await search('offer letter please help'); // after a click → new entry
+
+  assert.equal(await SearchLog.countDocuments() - before, 4);
+});
+
 test('report missing FAQ → admin promotes it to a real FAQ', async () => {
   const { agent: admin } = await h.adminAgent(app);
   const { agent: s1 } = await h.studentAgent(app);

@@ -1,88 +1,61 @@
-# FAQ_software
-# AI-Powered FAQ & Query Management System
+AI-Powered FAQ and Query Management System
 
-A robust, scalable backend service designed to store, retrieve, and intelligently cluster Frequently Asked Questions (FAQs) using modern API architectures and semantic search workflows. Built to streamline community Q&A, automate query escalation, and integrate seamlessly into web applications, customer support platforms, and live online learning environments.
+A help desk for student programmes. It finds existing answers by meaning, answers questions from its own sources with citations, and sends anything it is unsure about to a person.
 
----
+What it does
+Hybrid search: combines MongoDB keyword search with local sentence embeddings (all-MiniLM-L6-v2), merged using reciprocal rank fusion. If the embedding model is unavailable, search falls back to keywords.
+Ask AI: a retrieval-augmented assistant that is told to answer only from the retrieved FAQs, community answers and documents. It cites its sources and says when they do not contain the answer.
+Confidence-based routing: automatic answers are posted, sent for admin review or escalated, depending on the model's confidence score.
+Duplicate detection: checks new questions using keyword overlap, edit distance and embeddings.
+Community and escalation: threaded answers, votes, reputation points and a points-based queue for urgent queries.
+Admin tools: audit log, search analytics, FAQ freshness checks, and optional two-factor login.
+Tech stack
+Part	Tools
+Backend	Node.js, Express 5, MongoDB (Mongoose), Socket.IO
+Frontend	React 19, Vite, Tailwind CSS
+Search	MongoDB text search, all-MiniLM-L6-v2 through transformers.js
+AI	Claude by default; OpenAI, xAI and MiniMax can be selected
+Tests	Node test runner, Supertest, in-memory MongoDB, GitHub Actions
+Run it locally
 
-## Key Features
+You need Node.js 22 and a MongoDB database.
 
-* **Semantic Query Retrieval:** Translates natural-language user questions into contextual matches beyond basic keyword searching using vector embeddings.
-* **RESTful API Architecture:** Clean, well-defined endpoints for query operations, admin management, and response rendering.
-* **Database & Schema Management:** Optimized schema design to maintain fast query lookups and low API latency.
-* **Modular Codebase:** Built following standard software design patterns, structured for easy expansion and automated testing.
-
----
-
-## Tech Stack
-
-* **Language:** Python 3.9+
-* **Framework:** FastAPI / Flask
-* **Database:** PostgreSQL / SQLite / Vector Store (ChromaDB / FAISS)
-* **Tools & Practices:** Git, REST APIs, JSON, Virtual Environments
-
----
-
-## Project Structure
-
-```text
-├── app/
-│   ├── api/          # Route handlers & API endpoints
-│   ├── core/         # Configuration & environment setup
-│   ├── models/       # Database schemas & data models
-│   └── services/     # Search logic, query handling, & NLP utilities
-├── tests/            # Unit & integration tests
-├── .gitignore
-├── requirements.txt
-└── README.md
-
-# Prerequisites
-
-- Python 3.9 or higher
-- Git
-
-# Installation & Setup
-
-## 1. Clone the Repository
-
-```bash
+bash
 git clone https://github.com/Shristi-LG/FAQ_S.git
-cd FAQ_S
+cd FAQ_S/Backend
+npm ci
+cp .env.example .env     # set MONGODB_URI, CLIENT_URL and the two JWT secrets
+npm run seed             # deletes existing FAQs, then loads the samples
+npm run embed            # create embeddings for semantic search
+npm run dev
 
+In a second terminal:
 
-## 2. Create and Activate a Virtual Environment
+bash
+cd FAQ_S/Frontend
+npm ci
+npm run dev
 
-```bash
-python -m venv venv
-On Linux/macOS
-source venv/bin/activate
+The Ask AI features need an API key, such as ANTHROPIC_API_KEY, in Backend/.env.
 
-On Windows
-venv\Scripts\activate
+Tests
+bash
+cd Backend
+npm test
 
-## 3. Install Dependencies
+The AI tests use a fake model reply. They check the application logic, not the quality of the answers.
 
-pip install -r requirements.txt
-
-## 4. Run the Backend Application
-python main.py
-Or using Uvicorn if built with FastAPI
-uvicorn app.main:app --reload
-
-| **Method** | **Endpoint**     | **Description**                                       |
-| ---------- | ---------------- | ----------------------------------------------------- |
-| `GET`      | `/api/faqs`      | Retrieve all indexed FAQs                             |
-| `POST`     | `/api/faqs`      | Add a new FAQ entry (Admin)                           |
-| `POST`     | `/api/query`     | Submit a user question & return top matched responses |
-| `DELETE`   | `/api/faqs/{id}` | Remove an existing FAQ entry                          |
-
-## Future Roadmap & Enhancements
-1. Real-Time Zoom Session Query Aggregation (AI / Automation)
-Live Ingestion via Webhooks: Connect with the Zoom API/webhooks to capture live Q&A and transcript streams during online workshops, cohorts, and internships.
-NLP Question Clustering: Leverage vector embeddings to aggregate duplicate/similar attendee questions in real-time, instantly highlighting top community queries to moderators.
-
-2. Gamified Community Escalation & Token Engine (Backend / System Design)
-Peer-to-Peer Reward System: Implement a token-based credit economy where users earn tokens by successfully answering peer queries.
-Priority Queue & Query Bumping: Build a dynamic priority queue allowing users to burn earned tokens to escalate urgent queries to the top of administrator dashboards.
-Concurrency & Transaction Safety: Enforce atomic database transactions to guarantee data consistency and prevent token race conditions during high-volume escalation events.
+Project structure
+text
+Backend/
+  routes/        API endpoints
+  services/      search, embeddings, similarity, notifications
+  services/ai/   RAG answers, automatic answers, FAQ audit
+  models/        MongoDB schemas
+  tests/         integration tests
+Frontend/
+  src/           React app
+Limits
+Answer quality has not been measured on a labelled question set yet.
+The confidence score comes from the model itself and has not been calibrated.
 
